@@ -1,0 +1,51 @@
+{
+  "compileOnSave": true,
+  "compilerOptions": {
+    "module": "commonjs",
+    "declaration": true,
+    "removeComments": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "es2017",
+    "sourceMap": true,
+    "outDir": "./dist",
+    "baseUrl": "./",
+    "incremental": true,
+    "skipLibCheck": true,
+    "strictNullChecks": false,
+    "noImplicitAny": false,
+    "strictBindCallApply": false,
+    "forceConsistentCasingInFileNames": false,
+    "noFallthroughCasesInSwitch": false
+  }
+}
+
+
+// {
+// 	"compileOnSave": true,
+// 	"compilerOptions": {
+// 		"strict": false,
+// 		"importHelpers": true,
+//         "inlineSources": true,
+//         "sourceMap": true,
+//         "declaration": false,
+//         "module": "commonjs",
+//         "moduleResolution": "node",
+// 		"emitDecoratorMetadata": true,
+// 		"allowSyntheticDefaultImports": true,
+// 		"experimentalDecorators": true,
+// 		"target": "es6",
+// 		"typeRoots": ["node_modules/@types"],
+// 		"lib": ["es2017", "es2015.reflect", "dom"],
+// 		"baseUrl": ".",
+// 		"allowSyntheticDefaultImports": true,
+// 		"paths": {
+// 			"@ngrx-demo/*": ["libs/*"]
+// 		},
+// 		"resolveJsonModule": true,
+//         "outDir": "./dist"
+//     },
+// 	"exclude": ["node_modules", "tmp"],
+// 	"include": ["app/**/*.ts"]
+// }

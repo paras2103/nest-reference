@@ -1,0 +1,38 @@
+import { Column, Entity, PrimaryGeneratedColumn, JoinColumn, ManyToOne, OneToMany, OneToOne } from 'typeorm';
+
+import { Reportee } from './reportee.entity';
+@Entity('users')
+export class User {
+	@PrimaryGeneratedColumn('uuid')
+	id: string;
+
+	@Column({ type: 'text', unique: true, nullable: false })
+	email: string;
+
+	@Column({ type: 'text', nullable: false })
+	name: string;
+
+	@Column({ type: 'text', nullable: false, default: '' })
+	linkedin_url: string;
+
+	@Column({ type: 'boolean', nullable: false, default: false })
+	archive: boolean;
+
+	@Column({ type: 'text', nullable: false, default: '' })
+	affinity_api_key: string;
+
+	@Column({ type: 'text', unique: true, nullable: true })
+	googleId: string;
+
+	@Column({ type: 'text', nullable: false, default: '' })
+	imageUrl: string;
+
+	@Column({ type: 'timestamp with time zone', nullable: false, default: () => 'CURRENT_TIMESTAMP' })
+	createdAt: Date;
+
+	@Column({ type: 'timestamp with time zone', nullable: false, default: () => 'CURRENT_TIMESTAMP' })
+	updatedAt: Date;
+
+	@OneToMany(() => Reportee, (reportee) => reportee.reporteeUser)
+	reporteeDetails: Reportee[];
+}

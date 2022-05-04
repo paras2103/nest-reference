@@ -1,0 +1,50 @@
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+import { HealthController } from './health/health.controller';
+
+import { DatabseConfigService } from './common/service/database-config.service';
+import { ResponseTransformInterceptor } from './common/interceptor/response-transform.interceptor';
+import { LoggerMiddleware } from './common/middleware/logger.middleware';
+import { AuthModule } from './auth/auth.module';
+import { UserModule } from './user/user.module';
+
+import configuration from './config/configuration';
+
+import { APP_GUARD } from '@nestjs/core';
+import { AccessTokenGuard } from './common/gaurd/access-token.guard';
+
+@Module({
+	imports: [
+		ConfigModule.forRoot({
+			isGlobal: true,
+			cache: true,
+			load: [configuration]
+			// envFilePath: [`.env.${process.env.STAGE}`],
+		}),
+		TypeOrmModule.forRootAsync({
+			useClass: DatabseConfigService
+		}),
+		AuthModule,
+		UserModule
+	],
+
+	controllers: [HealthController],
+	providers: [
+		{
+			provide: APP_INTERCEPTOR,
+			useClass: ResponseTransformInterceptor
+		},
+		{
+			provide: APP_GUARD,
+			useClass: AccessTokenGuard
+		}
+	]
+})
+export class AppModule implements NestModule {
+	configure(consumer: MiddlewareConsumer) {
+		consumer.apply(LoggerMiddleware).forRoutes('*');
+	}
+}
