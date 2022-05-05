@@ -39,4 +39,4 @@ lerna-debug.log*
 
 
 # pm2 config file
-ecosystem.config.js
+# ecosystem.config.js
