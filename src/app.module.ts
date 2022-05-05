@@ -5,7 +5,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { HealthController } from './health/health.controller';
 
-import { DatabseConfigService } from './common/service/database-config.service';
 import { ResponseTransformInterceptor } from './common/interceptor/response-transform.interceptor';
 import { LoggerMiddleware } from './common/middleware/logger.middleware';
 import { AuthModule } from './auth/auth.module';
@@ -16,6 +15,8 @@ import configuration from './config/configuration';
 import { APP_GUARD } from '@nestjs/core';
 import { AccessTokenGuard } from './common/gaurd/access-token.guard';
 
+import ormconfig from '../ormconfig';
+
 @Module({
 	imports: [
 		ConfigModule.forRoot({
@@ -24,9 +25,7 @@ import { AccessTokenGuard } from './common/gaurd/access-token.guard';
 			load: [configuration]
 			// envFilePath: [`.env.${process.env.STAGE}`],
 		}),
-		TypeOrmModule.forRootAsync({
-			useClass: DatabseConfigService
-		}),
+		TypeOrmModule.forRoot(ormconfig),
 		AuthModule,
 		UserModule
 	],

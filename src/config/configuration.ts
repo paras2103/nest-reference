@@ -1,6 +1,6 @@
 export default () => ({
 	app: {
-		env: process.env.APP_ENV,
+		env: process.env.NODE_ENV,
 		name: process.env.APP_NAME,
 		port: parseInt(process.env.APP_PORT, 10) || 3000
 	},
