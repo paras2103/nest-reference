@@ -1,10 +1,12 @@
-import { Controller, Get, Req, Res, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Req, Res, UseGuards, HttpCode, HttpStatus, Body } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthGuard } from '@nestjs/passport';
 
 import { Public, GetCurrentUser, GetCurrentUserId } from '../common/decorators';
 
 import { RefreshTokenGuard } from '../common/gaurd';
+
+import { GoogleLoginDto } from './dto/google-login.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -25,7 +27,13 @@ export class AuthController {
 	@Get('google/redirect')
 	@UseGuards(AuthGuard('google'))
 	googleAuthRedirect(@GetCurrentUser() user) {
-		return this.authService.googleLogin(user);
+		return this.authService.googleAuthRedirect(user);
+	}
+
+	@Public()
+	@Post('google-login')
+	googleLogin(@Body() googleLoginDto: GoogleLoginDto) {
+		return this.authService.googleLogin(googleLoginDto);
 	}
 
 	@Public()
