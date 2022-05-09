@@ -2,10 +2,14 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 
+import { OAuth2Client } from 'google-auth-library';
+
 import { UserService } from '../user/user.service';
 import { RedisCacheService } from '../common/service/redis-cache.service';
 
 import { JwtPayload, Tokens } from './types';
+
+import { GoogleLoginDto } from './dto/google-login.dto';
 
 @Injectable()
 export class AuthService {
@@ -16,7 +20,7 @@ export class AuthService {
 		private readonly cacheManager: RedisCacheService
 	) {}
 
-	async googleLogin(user: any) {
+	async googleAuthRedirect(user: any) {
 		const payload = {
 			sub: user.userId,
 			email: user.email,
@@ -25,8 +29,58 @@ export class AuthService {
 
 		const tokens = await this.getTokens(payload);
 
-		await this.cacheManager.set(tokens.refresh_token, payload, 365 * 24 * 60 * 60);
-		await this.cacheManager.set(user.userId, user, 365 * 24 * 60 * 60);
+		let yearTTL = 365 * 24 * 60 * 60;
+		await this.cacheManager.set(tokens.refresh_token, payload, yearTTL);
+		await this.cacheManager.set(user.userId, user, yearTTL);
+
+		return {
+			tokens,
+			user
+		};
+	}
+
+	async googleLogin(googleLoginDto: GoogleLoginDto) {
+		let client = new OAuth2Client(this.configService.get<string>('google.clientId'));
+		const ticket = await client.verifyIdToken({
+			idToken: googleLoginDto.idToken
+		});
+
+		let { name, email, picture, sub: googleId, email_verified } = ticket.getPayload();
+
+		if (!email_verified) {
+			throw new UnauthorizedException();
+		}
+
+		// TODO: google user group validation check
+		// provisioning API
+
+		let user = await this.userService.findOneByEmail(email);
+
+		if (!user) {
+			let userObj = {
+				googleId,
+				email,
+				name,
+				imageUrl: picture,
+				linkedin_url: '',
+				affinity_api_key: ''
+			};
+
+			const newUser = await this.userService.create(userObj);
+			user = newUser.user;
+		}
+
+		const payload = {
+			sub: user.userId,
+			email: user.email,
+			name: user.name
+		};
+
+		const tokens = await this.getTokens(payload);
+
+		let yearTTL = 365 * 24 * 60 * 60;
+		await this.cacheManager.set(tokens.refresh_token, payload, yearTTL);
+		await this.cacheManager.set(user.userId, user, yearTTL);
 
 		return {
 			tokens,
