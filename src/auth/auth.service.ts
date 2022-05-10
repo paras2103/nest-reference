@@ -45,6 +45,8 @@ export class AuthService {
 			idToken: googleLoginDto.idToken
 		});
 
+		console.log('payload check: ', ticket.getPayload());
+
 		let { name, email, picture, sub: googleId, email_verified, hd: organization } = ticket.getPayload();
 
 		if (!email_verified) {
