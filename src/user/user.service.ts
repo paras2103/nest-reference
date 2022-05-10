@@ -12,10 +12,12 @@ import { toUserDto } from './mapper';
 
 import { JARVIS_ROLES, JARVIS_ADMIN_USERS } from '../common/constants/role';
 import { JARVIS_ORGANIZATION } from '../common/constants/organization';
+import { RedisCacheService } from '../common/service/redis-cache.service';
 
 @Injectable()
 export class UserService {
 	constructor(
+		private readonly cacheManager: RedisCacheService,
 		@InjectRepository(User)
 		private userRepo: Repository<User>,
 		@InjectRepository(Reportee)
@@ -39,15 +41,19 @@ export class UserService {
 		};
 	}
 
-	async findOne(id: string) {
+	async findOne(userId: string) {
+		let cacheUser = await this.cacheManager.get(userId);
+		if (cacheUser) {
+			return cacheUser;
+		}
+
 		let user = await this.userRepo.findOne({
 			where: {
-				id,
-				archive: false
+				id: userId
 			}
 		});
 
-		if (!user) {
+		if (!user && !user.archive) {
 			return null;
 		}
 
@@ -60,12 +66,11 @@ export class UserService {
 	async findOneByEmail(email: string) {
 		let user = await this.userRepo.findOne({
 			where: {
-				email,
-				archive: false
+				email
 			}
 		});
 
-		if (!user) {
+		if (!user && !user.archive) {
 			return null;
 		}
 
