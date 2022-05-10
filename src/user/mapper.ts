@@ -4,8 +4,10 @@ import { Reportee } from './entities/reportee.entity';
 export const toUserDto = (user: User, reportees: Reportee[], roles: any[]) => {
 	let userDetails = {
 		userId: user.id,
-		email: user.email,
 		name: user.name,
+		email: user.email,
+		organization: user.organization,
+		source: user.source,
 		linkedinUrl: user.linkedin_url,
 		imageUrl: user.imageUrl,
 		googleId: user.googleId,

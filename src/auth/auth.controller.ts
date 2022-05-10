@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Req, Res, UseGuards, HttpCode, HttpStatus, Body } from '@nestjs/common';
+import { Controller, Get, Post, Req, Res, UseGuards, HttpCode, HttpStatus, Body, HttpException } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthGuard } from '@nestjs/passport';
 
@@ -27,13 +27,27 @@ export class AuthController {
 	@Get('google/redirect')
 	@UseGuards(AuthGuard('google'))
 	googleAuthRedirect(@GetCurrentUser() user) {
-		return this.authService.googleAuthRedirect(user);
+		return this.authService.googleAuthRedirect(user).catch((err) => {
+			throw new HttpException(
+				{
+					message: err.message
+				},
+				HttpStatus.UNAUTHORIZED
+			);
+		});
 	}
 
 	@Public()
 	@Post('google-login')
 	googleLogin(@Body() googleLoginDto: GoogleLoginDto) {
-		return this.authService.googleLogin(googleLoginDto);
+		return this.authService.googleLogin(googleLoginDto).catch((err) => {
+			throw new HttpException(
+				{
+					message: err.message
+				},
+				HttpStatus.UNAUTHORIZED
+			);
+		});
 	}
 
 	@Public()
