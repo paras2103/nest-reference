@@ -45,7 +45,7 @@ export class AuthService {
 			idToken: googleLoginDto.idToken
 		});
 
-		let { name, email, picture, sub: googleId, email_verified } = ticket.getPayload();
+		let { name, email, picture, sub: googleId, email_verified, hd: organization } = ticket.getPayload();
 
 		if (!email_verified) {
 			throw new UnauthorizedException();
@@ -58,12 +58,12 @@ export class AuthService {
 
 		if (!user) {
 			let userObj = {
-				googleId,
-				email,
 				name,
-				imageUrl: picture,
-				linkedin_url: '',
-				affinity_api_key: ''
+				email,
+				organization,
+				source: 'google',
+				googleId,
+				imageUrl: picture
 			};
 
 			const newUser = await this.userService.create(userObj);

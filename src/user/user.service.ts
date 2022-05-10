@@ -10,6 +10,9 @@ import { Reportee } from './entities/reportee.entity';
 
 import { toUserDto } from './mapper';
 
+import { JARVIS_ROLES, JARVIS_ADMIN_USERS } from '../common/constants/role';
+import { JARVIS_ORGANIZATION } from '../common/constants/organization';
+
 @Injectable()
 export class UserService {
 	constructor(
@@ -28,9 +31,11 @@ export class UserService {
 		let user = this.userRepo.create(createUserDto);
 		await this.userRepo.save(user);
 
+		let roles = await this.getUserRole(user);
+
 		return {
 			message: 'User added successfully',
-			user: toUserDto(user, [])
+			user: toUserDto(user, [], roles)
 		};
 	}
 
@@ -47,8 +52,9 @@ export class UserService {
 		}
 
 		let reporteeList = await this.getReporteeList(user.id);
+		let roles = await this.getUserRole(user);
 
-		return toUserDto(user, reporteeList);
+		return toUserDto(user, reporteeList, roles);
 	}
 
 	async findOneByEmail(email: string) {
@@ -64,8 +70,9 @@ export class UserService {
 		}
 
 		let reporteeList = await this.getReporteeList(user.id);
+		let roles = await this.getUserRole(user);
 
-		return toUserDto(user, reporteeList);
+		return toUserDto(user, reporteeList, roles);
 	}
 
 	async getReporteeList(userId: string) {
@@ -76,5 +83,20 @@ export class UserService {
 			},
 			relations: ['reporteeUser']
 		});
+	}
+
+	async getUserRole(user: any) {
+		let roles = [];
+		if (user.organization && JARVIS_ORGANIZATION.includes(user.organization)) {
+			roles.push(JARVIS_ROLES.find((role) => role.roleKey == 'JARVIS_USER'));
+
+			if (JARVIS_ADMIN_USERS.includes(user.email)) {
+				roles.push(JARVIS_ROLES.find((role) => role.roleKey == 'JARVIS_ADMIN'));
+			}
+		} else {
+			roles.push(JARVIS_ROLES.find((role) => role.roleKey == 'GUEST'));
+		}
+
+		return roles;
 	}
 }
