@@ -1,16 +1,24 @@
 import { Column, Entity, PrimaryGeneratedColumn, JoinColumn, ManyToOne, OneToMany, OneToOne } from 'typeorm';
 
 import { Reportee } from './reportee.entity';
+
+export enum SourceType {
+	WEB = 'web',
+	GOOGLE = 'google'
+}
 @Entity('users')
 export class User {
 	@PrimaryGeneratedColumn('uuid')
 	id: string;
 
+	@Column({ type: 'text', nullable: false })
+	name: string;
+
 	@Column({ type: 'text', unique: true, nullable: false })
 	email: string;
 
-	@Column({ type: 'text', nullable: false })
-	name: string;
+	@Column({ type: 'text', nullable: false, default: '' })
+	organization: string;
 
 	@Column({ type: 'text', nullable: false, default: '' })
 	linkedin_url: string;
@@ -20,6 +28,9 @@ export class User {
 
 	@Column({ type: 'text', nullable: false, default: '' })
 	affinity_api_key: string;
+
+	@Column({ type: 'enum', enum: SourceType, default: SourceType.WEB })
+	source: string;
 
 	@Column({ type: 'text', unique: true, nullable: true })
 	googleId: string;
