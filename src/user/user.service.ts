@@ -49,11 +49,12 @@ export class UserService {
 
 		let user = await this.userRepo.findOne({
 			where: {
-				id: userId
+				id: userId,
+				archive: false
 			}
 		});
 
-		if (!user && !user.archive) {
+		if (!user) {
 			return null;
 		}
 
@@ -66,11 +67,12 @@ export class UserService {
 	async findOneByEmail(email: string) {
 		let user = await this.userRepo.findOne({
 			where: {
-				email
+				email,
+				archive: false
 			}
 		});
 
-		if (!user && !user.archive) {
+		if (!user) {
 			return null;
 		}
 
