@@ -40,12 +40,15 @@ export class AuthService {
 	}
 
 	async googleLogin(googleLoginDto: GoogleLoginDto) {
+		let cachedToken = await this.cacheManager.get(googleLoginDto.idToken);
+		if (cachedToken) {
+			throw new UnauthorizedException();
+		}
+
 		let client = new OAuth2Client(this.configService.get<string>('google.clientId'));
 		const ticket = await client.verifyIdToken({
 			idToken: googleLoginDto.idToken
 		});
-
-		console.log('payload check: ', ticket.getPayload());
 
 		let { name, email, picture, sub: googleId, email_verified, hd: organization } = ticket.getPayload();
 
@@ -83,6 +86,7 @@ export class AuthService {
 		let yearTTL = 365 * 24 * 60 * 60;
 		await this.cacheManager.set(tokens.refresh_token, payload, yearTTL);
 		await this.cacheManager.set(user.userId, user, yearTTL);
+		await this.cacheManager.set(googleLoginDto.idToken, true, 25 * 60);
 
 		return {
 			tokens,
