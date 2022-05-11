@@ -12,7 +12,6 @@ export const toUserDto = (user: User, reportees: Reportee[], roles: any[]) => {
 		imageUrl: user.imageUrl,
 		googleId: user.googleId,
 		createdAt: user.createdAt,
-		affinity_api_key: user.affinity_api_key,
 		archive: user.archive,
 		roleCodes: roles.map((role) => {
 			return role.roleCode;
