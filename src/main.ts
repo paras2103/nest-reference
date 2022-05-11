@@ -8,7 +8,7 @@ import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filter/all-exceptions.filter';
 
 async function bootstrap() {
-	const app = await NestFactory.create(AppModule, { cors: true });
+	const app = await NestFactory.create(AppModule);
 	const configService: any = app.get(ConfigService);
 	const port = configService.get('app.port');
 
@@ -17,6 +17,8 @@ async function bootstrap() {
 			whitelist: true
 		})
 	);
+
+	app.enableCors();
 
 	app.useGlobalFilters(new AllExceptionsFilter());
 
