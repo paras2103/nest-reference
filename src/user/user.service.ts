@@ -47,39 +47,49 @@ export class UserService {
 			return cacheUser;
 		}
 
-		let user = await this.userRepo.findOne({
+		let dbUser = await this.userRepo.findOne({
 			where: {
 				id: userId,
 				archive: false
 			}
 		});
 
-		if (!user) {
+		if (!dbUser) {
 			return null;
 		}
 
-		let reporteeList = await this.getReporteeList(user.id);
-		let roles = await this.getUserRole(user);
+		let reporteeList = await this.getReporteeList(dbUser.id);
+		let roles = await this.getUserRole(dbUser);
 
-		return toUserDto(user, reporteeList, roles);
+		let user = toUserDto(dbUser, reporteeList, roles);
+
+		let yearTTL = 365 * 24 * 60 * 60;
+		await this.cacheManager.set(user.userId, user, yearTTL);
+
+		return user;
 	}
 
 	async findOneByEmail(email: string) {
-		let user = await this.userRepo.findOne({
+		let dbUser = await this.userRepo.findOne({
 			where: {
 				email,
 				archive: false
 			}
 		});
 
-		if (!user) {
+		if (!dbUser) {
 			return null;
 		}
 
-		let reporteeList = await this.getReporteeList(user.id);
-		let roles = await this.getUserRole(user);
+		let reporteeList = await this.getReporteeList(dbUser.id);
+		let roles = await this.getUserRole(dbUser);
 
-		return toUserDto(user, reporteeList, roles);
+		let user = toUserDto(dbUser, reporteeList, roles);
+
+		let yearTTL = 365 * 24 * 60 * 60;
+		await this.cacheManager.set(user.userId, user, yearTTL);
+
+		return user;
 	}
 
 	async getReporteeList(userId: string) {
