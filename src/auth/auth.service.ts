@@ -84,9 +84,11 @@ export class AuthService {
 		const tokens = await this.getTokens(payload);
 
 		let yearTTL = 365 * 24 * 60 * 60;
+		let googleTokenTTL = 25 * 60;
+
 		await this.cacheManager.set(tokens.refresh_token, payload, yearTTL);
 		await this.cacheManager.set(user.userId, user, yearTTL);
-		await this.cacheManager.set(googleLoginDto.idToken, true, 25 * 60);
+		await this.cacheManager.set(googleLoginDto.idToken, true, googleTokenTTL);
 
 		return {
 			tokens,
@@ -118,7 +120,7 @@ export class AuthService {
 			this.cacheManager.get(jwtUserData.refreshToken)
 		]);
 
-		if (!user && !user.archive) {
+		if (!user) {
 			throw new UnauthorizedException();
 		}
 

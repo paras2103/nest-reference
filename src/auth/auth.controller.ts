@@ -43,7 +43,7 @@ export class AuthController {
 		return this.authService.googleLogin(googleLoginDto).catch((err) => {
 			throw new HttpException(
 				{
-					message: err.message
+					message: 'Invalid token'
 				},
 				HttpStatus.UNAUTHORIZED
 			);
