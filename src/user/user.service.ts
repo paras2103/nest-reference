@@ -65,11 +65,17 @@ export class UserService {
 
 		let yearTTL = 365 * 24 * 60 * 60;
 		await this.cacheManager.set(user.userId, user, yearTTL);
+		await this.cacheManager.set(user.email, user, yearTTL);
 
 		return user;
 	}
 
 	async findOneByEmail(email: string) {
+		let cacheUser = await this.cacheManager.get(email);
+		if (cacheUser) {
+			return cacheUser;
+		}
+
 		let dbUser = await this.userRepo.findOne({
 			where: {
 				email,
@@ -88,6 +94,7 @@ export class UserService {
 
 		let yearTTL = 365 * 24 * 60 * 60;
 		await this.cacheManager.set(user.userId, user, yearTTL);
+		await this.cacheManager.set(user.email, user, yearTTL);
 
 		return user;
 	}
