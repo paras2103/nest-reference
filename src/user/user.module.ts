@@ -8,10 +8,13 @@ import { User } from './entities/user.entity';
 import { Reportee } from './entities/reportee.entity';
 import { RedisCacheModule } from '../common/module/redis-cache.module';
 
+
+import { AccessTokenStrategy, HeaderApiKeyStrategy } from '../auth/strategies';
+
 @Module({
 	imports: [TypeOrmModule.forFeature([User, Reportee]), RedisCacheModule],
 	controllers: [UserController],
-	providers: [UserService],
+	providers: [UserService, AccessTokenStrategy, HeaderApiKeyStrategy],
 	exports: [UserService]
 })
 export class UserModule {}

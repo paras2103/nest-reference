@@ -1,6 +1,24 @@
 import { User } from './entities/user.entity';
 import { Reportee } from './entities/reportee.entity';
 
+export const toUserListDto = (users: User[]) => {
+	return  users.map(user =>  {
+		return {
+			userId: user.id,
+			name: user.name,
+			email: user.email,
+			organization: user.organization,
+			source: user.source,
+			linkedinUrl: user.linkedin_url,
+			imageUrl: user.imageUrl,
+			googleId: user.googleId,
+			createdAt: user.createdAt,
+			archive: user.archive
+		}
+	});
+};
+
+
 export const toUserDto = (user: User, reportees: Reportee[], roles: any[]) => {
 	let userDetails = {
 		userId: user.id,

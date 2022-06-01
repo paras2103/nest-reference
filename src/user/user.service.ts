@@ -8,7 +8,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { User } from './entities/user.entity';
 import { Reportee } from './entities/reportee.entity';
 
-import { toUserDto } from './mapper';
+import { toUserDto, toUserListDto } from './mapper';
 
 import { JARVIS_ROLES, JARVIS_ADMIN_USERS } from '../common/constants/role';
 import { JARVIS_ORGANIZATION } from '../common/constants/organization';
@@ -41,6 +41,16 @@ export class UserService {
 		};
 	}
 
+	async find() {
+		let dbUsers = await this.userRepo.find({
+			where: {
+				archive: false
+			}
+		});
+
+		return toUserListDto(dbUsers);;
+	}
+
 	async findOne(userId: string) {
 		let cacheUser = await this.cacheManager.get(userId);
 		if (cacheUser) {
@@ -65,11 +75,17 @@ export class UserService {
 
 		let yearTTL = 365 * 24 * 60 * 60;
 		await this.cacheManager.set(user.userId, user, yearTTL);
+		await this.cacheManager.set(user.email, user, yearTTL);
 
 		return user;
 	}
 
 	async findOneByEmail(email: string) {
+		let cacheUser = await this.cacheManager.get(email);
+		if (cacheUser) {
+			return cacheUser;
+		}
+
 		let dbUser = await this.userRepo.findOne({
 			where: {
 				email,
@@ -88,6 +104,31 @@ export class UserService {
 
 		let yearTTL = 365 * 24 * 60 * 60;
 		await this.cacheManager.set(user.userId, user, yearTTL);
+		await this.cacheManager.set(user.email, user, yearTTL);
+
+		return user;
+	}
+
+	async findOneByName(name: string) {
+		let dbUser = await this.userRepo.findOne({
+			where: {
+				name,
+				archive: false
+			}
+		});
+
+		if (!dbUser) {
+			return null;
+		}
+
+		let reporteeList = await this.getReporteeList(dbUser.id);
+		let roles = await this.getUserRole(dbUser);
+
+		let user = toUserDto(dbUser, reporteeList, roles);
+
+		let yearTTL = 365 * 24 * 60 * 60;
+		await this.cacheManager.set(user.userId, user, yearTTL);
+		await this.cacheManager.set(user.email, user, yearTTL);
 
 		return user;
 	}

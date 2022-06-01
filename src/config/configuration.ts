@@ -2,7 +2,8 @@ export default () => ({
 	app: {
 		env: process.env.NODE_ENV,
 		name: process.env.APP_NAME,
-		port: parseInt(process.env.APP_PORT, 10) || 3000
+		port: parseInt(process.env.APP_PORT, 10) || 3000,
+		apiKey: process.env.API_KEY,
 	},
 	jwt: {
 		accessTokenSecret: process.env.ACCESS_TOKEN_SECRET,
