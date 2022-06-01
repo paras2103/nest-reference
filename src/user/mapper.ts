@@ -9,7 +9,7 @@ export const toUserListDto = (users: User[]) => {
 			email: user.email,
 			organization: user.organization,
 			source: user.source,
-			linkedinUrl: user.linkedin_url,
+			linkedin_url: user.linkedin_url,
 			imageUrl: user.imageUrl,
 			googleId: user.googleId,
 			createdAt: user.createdAt,
@@ -26,7 +26,8 @@ export const toUserDto = (user: User, reportees: Reportee[], roles: any[]) => {
 		email: user.email,
 		organization: user.organization,
 		source: user.source,
-		linkedinUrl: user.linkedin_url,
+		linkedin_url: user.linkedin_url,
+		affinity_api_key: user.affinity_api_key,
 		imageUrl: user.imageUrl,
 		googleId: user.googleId,
 		createdAt: user.createdAt,
@@ -36,10 +37,12 @@ export const toUserDto = (user: User, reportees: Reportee[], roles: any[]) => {
 		}),
 		reportees: reportees.map((reportee) => {
 			return {
-				userId: reportee.reporteeId,
+				userId: reportee.reporteeUser.id,
 				memberId: reportee.memberId,
+				reporteeId: reportee.reporteeId,
 				name: reportee.reporteeUser.name,
-				email: reportee.reporteeUser.email
+				email: reportee.reporteeUser.email,
+				linkedin_url: reportee.reporteeUser.linkedin_url,
 			};
 		})
 	};
