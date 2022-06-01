@@ -24,8 +24,8 @@ export class UserController {
 
 	@Public()
 	@UseGuards(AuthGuard('api-key'))
-	@Get('/email/:email')
-	findOneByEmail(@Param('email') email: string) {
+	@Get('/user-by-email')
+	findOneByEmail(@Query('email') email: string) {
 		return this.userService.findOneByEmail(email);
 	}
 
@@ -38,7 +38,7 @@ export class UserController {
 
 	@Public()
 	@UseGuards(AuthGuard('api-key'))
-	@Get(':id')
+	@Get('/:id')
 	findOne(@Param('id') id: string) {
 		return this.userService.findOne(id);
 	}
