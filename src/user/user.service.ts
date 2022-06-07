@@ -1,7 +1,7 @@
 import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, Raw } from 'typeorm';
 
 import { CreateUserDto } from './dto/create-user.dto';
 
@@ -48,7 +48,7 @@ export class UserService {
 			}
 		});
 
-		return toUserListDto(dbUsers);;
+		return toUserListDto(dbUsers);
 	}
 
 	async findOne(userId: string) {
@@ -112,7 +112,7 @@ export class UserService {
 	async findOneByName(name: string) {
 		let dbUser = await this.userRepo.findOne({
 			where: {
-				name,
+				name: Raw(() => `LOWER(name) = LOWER(:name)`, { name }),
 				archive: false
 			}
 		});
@@ -147,6 +147,7 @@ export class UserService {
 		let roles = [];
 		if (user.organization && JARVIS_ORGANIZATION.includes(user.organization)) {
 			roles.push(JARVIS_ROLES.find((role) => role.roleKey == 'JARVIS_USER'));
+			roles.push(JARVIS_ROLES.find((role) => role.roleKey == 'GUEST'));
 
 			if (JARVIS_ADMIN_USERS.includes(user.email)) {
 				roles.push(JARVIS_ROLES.find((role) => role.roleKey == 'JARVIS_ADMIN'));

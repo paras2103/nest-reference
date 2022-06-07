@@ -2,7 +2,7 @@ import { User } from './entities/user.entity';
 import { Reportee } from './entities/reportee.entity';
 
 export const toUserListDto = (users: User[]) => {
-	return  users.map(user =>  {
+	return users.map((user) => {
 		return {
 			userId: user.id,
 			name: user.name,
@@ -14,10 +14,9 @@ export const toUserListDto = (users: User[]) => {
 			googleId: user.googleId,
 			createdAt: user.createdAt,
 			archive: user.archive
-		}
+		};
 	});
 };
-
 
 export const toUserDto = (user: User, reportees: Reportee[], roles: any[]) => {
 	let userDetails = {
@@ -42,7 +41,7 @@ export const toUserDto = (user: User, reportees: Reportee[], roles: any[]) => {
 				reporteeId: reportee.reporteeId,
 				name: reportee.reporteeUser.name,
 				email: reportee.reporteeUser.email,
-				linkedin_url: reportee.reporteeUser.linkedin_url,
+				linkedin_url: reportee.reporteeUser.linkedin_url
 			};
 		})
 	};
