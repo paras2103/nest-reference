@@ -4,9 +4,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Raw } from 'typeorm';
 
 import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 
 import { User } from './entities/user.entity';
 import { Reportee } from './entities/reportee.entity';
+import { Role } from './entities/role.entity';
+import { UserRoleMapping } from './entities/user-role-mapping.entity';
 
 import { toUserDto, toUserListDto } from './mapper';
 
@@ -21,8 +24,33 @@ export class UserService {
 		@InjectRepository(User)
 		private userRepo: Repository<User>,
 		@InjectRepository(Reportee)
-		private reporteeRepo: Repository<Reportee>
+		private reporteeRepo: Repository<Reportee>,
+		@InjectRepository(Role)
+		private roleRepo: Repository<Role>,
+		@InjectRepository(UserRoleMapping)
+		private userRoleMappingRepo: Repository<UserRoleMapping>
 	) {}
+
+	async checkUserById(userId: string) {
+		let user = await this.userRepo.findOne({
+			where: {
+				id: userId,
+				archive: false
+			}
+		});
+
+		if (!user) {
+			return {
+				isExists: false,
+				user: {}
+			};
+		}
+
+		return {
+			isExists: true,
+			user
+		};
+	}
 
 	async create(createUserDto: CreateUserDto) {
 		let dbUser = await this.findOneByEmail(createUserDto.email);
@@ -33,13 +61,15 @@ export class UserService {
 		let user = this.userRepo.create(createUserDto);
 		await this.userRepo.save(user);
 
-		let roles = await this.getUserRole(user);
+		let roles = await this.getUserRole(user.id);
 
 		return {
 			message: 'User added successfully',
 			user: toUserDto(user, [], roles)
 		};
 	}
+
+	async update(userId: string, updateUserDto: UpdateUserDto) {}
 
 	async find() {
 		let dbUsers = await this.userRepo.find({
@@ -68,9 +98,7 @@ export class UserService {
 			return null;
 		}
 
-		let reporteeList = await this.getReporteeList(dbUser.id);
-		let roles = await this.getUserRole(dbUser);
-
+		const [reporteeList, roles] = await Promise.all([this.getReporteeList(dbUser.id), await this.getUserRole(dbUser.id)]);
 		let user = toUserDto(dbUser, reporteeList, roles);
 
 		let yearTTL = 365 * 24 * 60 * 60;
@@ -97,9 +125,7 @@ export class UserService {
 			return null;
 		}
 
-		let reporteeList = await this.getReporteeList(dbUser.id);
-		let roles = await this.getUserRole(dbUser);
-
+		const [reporteeList, roles] = await Promise.all([this.getReporteeList(dbUser.id), await this.getUserRole(dbUser.id)]);
 		let user = toUserDto(dbUser, reporteeList, roles);
 
 		let yearTTL = 365 * 24 * 60 * 60;
@@ -121,9 +147,7 @@ export class UserService {
 			return null;
 		}
 
-		let reporteeList = await this.getReporteeList(dbUser.id);
-		let roles = await this.getUserRole(dbUser);
-
+		const [reporteeList, roles] = await Promise.all([this.getReporteeList(dbUser.id), await this.getUserRole(dbUser.id)]);
 		let user = toUserDto(dbUser, reporteeList, roles);
 
 		let yearTTL = 365 * 24 * 60 * 60;
@@ -143,19 +167,13 @@ export class UserService {
 		});
 	}
 
-	async getUserRole(user: any) {
-		let roles = [];
-		if (user.organization && JARVIS_ORGANIZATION.includes(user.organization)) {
-			roles.push(JARVIS_ROLES.find((role) => role.roleKey == 'JARVIS_USER'));
-			roles.push(JARVIS_ROLES.find((role) => role.roleKey == 'GUEST'));
-
-			if (JARVIS_ADMIN_USERS.includes(user.email)) {
-				roles.push(JARVIS_ROLES.find((role) => role.roleKey == 'JARVIS_ADMIN'));
-			}
-		} else {
-			roles.push(JARVIS_ROLES.find((role) => role.roleKey == 'GUEST'));
-		}
-
-		return roles;
+	async getUserRole(userId: string) {
+		return this.userRoleMappingRepo.find({
+			where: {
+				userId,
+				archive: false
+			},
+			relations: ['role']
+		});
 	}
 }

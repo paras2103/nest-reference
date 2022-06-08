@@ -62,17 +62,7 @@ export class AuthService {
 		let user = await this.userService.findOneByEmail(email);
 
 		if (!user) {
-			let userObj = {
-				name,
-				email,
-				organization,
-				source: 'google',
-				googleId,
-				imageUrl: picture
-			};
-
-			const newUser = await this.userService.create(userObj);
-			user = newUser.user;
+			throw new UnauthorizedException();
 		}
 
 		const payload = {

@@ -27,10 +27,10 @@ export class AuthController {
 	@Get('google/redirect')
 	@UseGuards(AuthGuard('google'))
 	googleAuthRedirect(@GetCurrentUser() user) {
-		return this.authService.googleAuthRedirect(user).catch((err) => {
+		return this.authService.googleAuthRedirect(user).catch((error: Error) => {
 			throw new HttpException(
 				{
-					message: err.message
+					message: 'Unauthorized'
 				},
 				HttpStatus.UNAUTHORIZED
 			);
@@ -40,10 +40,10 @@ export class AuthController {
 	@Public()
 	@Post('google-login')
 	googleLogin(@Body() googleLoginDto: GoogleLoginDto) {
-		return this.authService.googleLogin(googleLoginDto).catch((err) => {
+		return this.authService.googleLogin(googleLoginDto).catch((error: Error) => {
 			throw new HttpException(
 				{
-					message: 'Invalid token'
+					message: 'Unauthorized'
 				},
 				HttpStatus.UNAUTHORIZED
 			);

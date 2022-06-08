@@ -1,6 +1,7 @@
 import { Column, Entity, PrimaryGeneratedColumn, JoinColumn, ManyToOne, OneToMany, OneToOne } from 'typeorm';
 
 import { Reportee } from './reportee.entity';
+import { UserRoleMapping } from './user-role-mapping.entity';
 
 export enum SourceType {
 	WEB = 'web',
@@ -46,4 +47,7 @@ export class User {
 
 	@OneToMany(() => Reportee, (reportee) => reportee.reporteeUser)
 	reporteeDetails: Reportee[];
+
+	@OneToMany(() => UserRoleMapping, (userRoleMapping) => userRoleMapping.user)
+	userRoleMappings: UserRoleMapping[];
 }
