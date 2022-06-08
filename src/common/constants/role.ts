@@ -1,4 +1,4 @@
-export const JARVIS_ADMIN_USERS = ['amit@gkmit.co', 'aayush@gkmit.co', 'khushal@gkmit.co','kuldeep@gkmit.co'];
+export const JARVIS_ADMIN_USERS = ['amit@gkmit.co', 'aayush@gkmit.co', 'khushal@gkmit.co', 'kuldeep@gkmit.co'];
 
 export const JARVIS_ROLES = [
 	{
