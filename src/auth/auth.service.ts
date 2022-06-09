@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, HttpException, HttpStatus } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 
@@ -10,6 +10,7 @@ import { RedisCacheService } from '../common/service/redis-cache.service';
 import { JwtPayload, Tokens } from './types';
 
 import { GoogleLoginDto } from './dto/google-login.dto';
+import { TokenDto } from './dto/token.dto';
 
 @Injectable()
 export class AuthService {
@@ -132,6 +133,18 @@ export class AuthService {
 		return {
 			access_token,
 			refresh_token: jwtUserData.refresh_token
+		};
+	}
+
+	async logout(tokenDto: TokenDto) {
+		const cachedToken = await this.cacheManager.get(tokenDto.token);
+		if (!cachedToken) {
+			throw new HttpException('Token already expired', HttpStatus.BAD_REQUEST);
+		}
+		await this.cacheManager.del(tokenDto.token);
+
+		return {
+			message: 'Logout successfully.'
 		};
 	}
 }
