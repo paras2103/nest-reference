@@ -7,6 +7,7 @@ import { Public, GetCurrentUser, GetCurrentUserId } from '../common/decorators';
 import { RefreshTokenGuard } from '../common/gaurd';
 
 import { GoogleLoginDto } from './dto/google-login.dto';
+import { TokenDto } from './dto/token.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -60,5 +61,10 @@ export class AuthController {
 	@Get('user-info')
 	getUserInfo(@GetCurrentUser() user) {
 		return user;
+	}
+
+	@Post('logout')
+	logout(@Body() tokenDto: TokenDto) {
+		return this.authService.logout(tokenDto);
 	}
 }
