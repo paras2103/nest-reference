@@ -1,0 +1,71 @@
+import { Controller, Get, Post, Req, Res, UseGuards, HttpCode, HttpStatus, Body, HttpException } from '@nestjs/common';
+import { AuthService } from './auth.service';
+import { AuthGuard } from '@nestjs/passport';
+
+import { Public, GetCurrentUser, GetCurrentUserId } from '../common/decorators';
+
+import { RefreshTokenGuard } from '../common/gaurd';
+
+import { GoogleLoginDto } from './dto/google-login.dto';
+import { TokenDto } from './dto/token.dto';
+
+@Controller('auth')
+export class AuthController {
+	constructor(private readonly authService: AuthService) {}
+
+	@Public()
+	@Get()
+	async auth(@Req() req, @Res() res) {
+		res.send('<a href="/auth/google">Authenticate with Google</a>');
+	}
+
+	@Public()
+	@Get('google')
+	@UseGuards(AuthGuard('google'))
+	async googleAuth() {}
+
+	@Public()
+	@Get('google/redirect')
+	@UseGuards(AuthGuard('google'))
+	googleAuthRedirect(@GetCurrentUser() user) {
+		return this.authService.googleAuthRedirect(user).catch((error: Error) => {
+			throw new HttpException(
+				{
+					message: 'Unauthorized'
+				},
+				HttpStatus.UNAUTHORIZED
+			);
+		});
+	}
+
+	@Public()
+	@Post('google-login')
+	googleLogin(@Body() googleLoginDto: GoogleLoginDto) {
+		return this.authService.googleLogin(googleLoginDto).catch((error: Error) => {
+			throw new HttpException(
+				{
+					message: 'Unauthorized'
+				},
+				HttpStatus.UNAUTHORIZED
+			);
+		});
+	}
+
+	@Public()
+	@UseGuards(RefreshTokenGuard)
+	@Get('token/refresh')
+	refresh(@GetCurrentUserId() userId: string, @GetCurrentUser() user) {
+		return this.authService.createAccessTokenFromRefreshToken(userId, user);
+	}
+
+	@Get('user-info')
+	getUserInfo(@GetCurrentUser() user) {
+		return user;
+	}
+
+	@Public()
+	@Post('logout')
+	logout(@Body() tokenDto: TokenDto) {
+		return this.authService.logout(tokenDto);
+	}
+}
