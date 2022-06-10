@@ -63,6 +63,7 @@ export class AuthController {
 		return user;
 	}
 
+	@Public()
 	@Post('logout')
 	logout(@Body() tokenDto: TokenDto) {
 		return this.authService.logout(tokenDto);
