@@ -75,7 +75,8 @@ export class UserService {
 		let dbUsers = await this.userRepo.find({
 			where: {
 				archive: false
-			}
+			},
+			relations: ['reporteeDetails', 'reporteeDetails.reporteeUser']
 		});
 
 		return toUserListDto(dbUsers);
