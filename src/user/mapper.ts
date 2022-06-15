@@ -15,7 +15,17 @@ export const toUserListDto = (users: User[]) => {
 			imageUrl: user.imageUrl,
 			googleId: user.googleId,
 			createdAt: user.createdAt,
-			archive: user.archive
+			archive: user.archive,
+			reportees: user.reporteeDetails.map((reportee) => {
+				return {
+					userId: reportee.reporteeUser.id,
+					memberId: reportee.memberId,
+					reporteeId: reportee.reporteeId,
+					name: reportee.reporteeUser.name,
+					email: reportee.reporteeUser.email,
+					linkedin_url: reportee.reporteeUser.linkedin_url
+				};
+			})
 		};
 	});
 };
