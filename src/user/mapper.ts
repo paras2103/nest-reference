@@ -11,6 +11,7 @@ export const toUserListDto = (users: User[]) => {
 			organization: user.organization,
 			source: user.source,
 			linkedin_url: user.linkedin_url,
+			affinity_api_key: user.affinity_api_key,
 			imageUrl: user.imageUrl,
 			googleId: user.googleId,
 			createdAt: user.createdAt,
