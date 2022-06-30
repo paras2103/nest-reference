@@ -69,7 +69,8 @@ export class AuthService {
 		const payload = {
 			sub: user.userId,
 			email: user.email,
-			name: user.name
+			name: user.name,
+			roles: user.roleCodes
 		};
 
 		const tokens = await this.getTokens(payload);
