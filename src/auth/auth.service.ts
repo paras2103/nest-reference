@@ -123,7 +123,8 @@ export class AuthService {
 		let payload = {
 			sub: userId,
 			email: jwtUserData.email,
-			name: jwtUserData.name
+			name: jwtUserData.name,
+			roleCodes: user.roleCodes
 		};
 
 		let access_token = this.jwtService.sign(payload, {
