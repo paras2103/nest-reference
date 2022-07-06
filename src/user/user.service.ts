@@ -96,7 +96,12 @@ export class UserService {
 		});
 
 		if (!dbUser) {
-			return null;
+			throw new HttpException(
+				{
+					message: 'User not found'
+				},
+				HttpStatus.BAD_REQUEST
+			);
 		}
 
 		const [reporteeList, roles] = await Promise.all([this.getReporteeList(dbUser.id), await this.getUserRole(dbUser.id)]);
@@ -123,7 +128,12 @@ export class UserService {
 		});
 
 		if (!dbUser) {
-			return null;
+			throw new HttpException(
+				{
+					message: 'User not found'
+				},
+				HttpStatus.BAD_REQUEST
+			);
 		}
 
 		const [reporteeList, roles] = await Promise.all([this.getReporteeList(dbUser.id), await this.getUserRole(dbUser.id)]);
@@ -145,7 +155,12 @@ export class UserService {
 		});
 
 		if (!dbUser) {
-			return null;
+			throw new HttpException(
+				{
+					message: 'User not found'
+				},
+				HttpStatus.BAD_REQUEST
+			);
 		}
 
 		const [reporteeList, roles] = await Promise.all([this.getReporteeList(dbUser.id), await this.getUserRole(dbUser.id)]);
