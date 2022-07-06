@@ -13,7 +13,7 @@ export class ResponseTransformInterceptor<T> implements NestInterceptor<T, Respo
 			map((data) => ({
 				statusCode: 200,
 				data: data || {},
-				message: data ? data.message || 'OK' : 'OK2'
+				message: data ? data.message || 'OK' : 'OK'
 			}))
 		);
 	}
