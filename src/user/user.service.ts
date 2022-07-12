@@ -82,6 +82,14 @@ export class UserService {
 		return toUserListDto(dbUsers);
 	}
 
+	async findAll() {
+		let dbUsers = await this.userRepo.find({
+			relations: ['reporteeDetails', 'reporteeDetails.reporteeUser']
+		});
+
+		return toUserListDto(dbUsers);
+	}
+
 	async findOne(userId: string) {
 		let cacheUser = await this.cacheManager.get(userId);
 		if (cacheUser) {
