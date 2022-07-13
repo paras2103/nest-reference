@@ -82,6 +82,14 @@ export class UserService {
 		return toUserListDto(dbUsers);
 	}
 
+	async findAll() {
+		let dbUsers = await this.userRepo.find({
+			relations: ['reporteeDetails', 'reporteeDetails.reporteeUser']
+		});
+
+		return toUserListDto(dbUsers);
+	}
+
 	async findOne(userId: string) {
 		let cacheUser = await this.cacheManager.get(userId);
 		if (cacheUser) {
@@ -96,7 +104,12 @@ export class UserService {
 		});
 
 		if (!dbUser) {
-			return null;
+			throw new HttpException(
+				{
+					message: 'User not found'
+				},
+				HttpStatus.BAD_REQUEST
+			);
 		}
 
 		const [reporteeList, roles] = await Promise.all([this.getReporteeList(dbUser.id), await this.getUserRole(dbUser.id)]);
@@ -123,7 +136,12 @@ export class UserService {
 		});
 
 		if (!dbUser) {
-			return null;
+			throw new HttpException(
+				{
+					message: 'User not found'
+				},
+				HttpStatus.BAD_REQUEST
+			);
 		}
 
 		const [reporteeList, roles] = await Promise.all([this.getReporteeList(dbUser.id), await this.getUserRole(dbUser.id)]);
@@ -145,7 +163,12 @@ export class UserService {
 		});
 
 		if (!dbUser) {
-			return null;
+			throw new HttpException(
+				{
+					message: 'User not found'
+				},
+				HttpStatus.BAD_REQUEST
+			);
 		}
 
 		const [reporteeList, roles] = await Promise.all([this.getReporteeList(dbUser.id), await this.getUserRole(dbUser.id)]);

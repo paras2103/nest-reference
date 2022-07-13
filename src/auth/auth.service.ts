@@ -21,6 +21,10 @@ export class AuthService {
 		private readonly cacheManager: RedisCacheService
 	) {}
 
+	private parseJwt(token: string) {
+		return JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
+	}
+
 	async googleAuthRedirect(user: any) {
 		const payload = {
 			sub: user.userId,
@@ -69,7 +73,8 @@ export class AuthService {
 		const payload = {
 			sub: user.userId,
 			email: user.email,
-			name: user.name
+			name: user.name,
+			roleCodes: user.roleCodes
 		};
 
 		const tokens = await this.getTokens(payload);
@@ -122,7 +127,8 @@ export class AuthService {
 		let payload = {
 			sub: userId,
 			email: jwtUserData.email,
-			name: jwtUserData.name
+			name: jwtUserData.name,
+			roleCodes: user.roleCodes
 		};
 
 		let access_token = this.jwtService.sign(payload, {
@@ -139,9 +145,15 @@ export class AuthService {
 	async logout(tokenDto: TokenDto) {
 		const cachedToken = await this.cacheManager.get(tokenDto.token);
 		if (!cachedToken) {
-			throw new HttpException('Token already expired', HttpStatus.BAD_REQUEST);
+			throw new HttpException('Invalid token', HttpStatus.BAD_REQUEST);
 		}
-		await this.cacheManager.del(tokenDto.token);
+		let payload = this.parseJwt(tokenDto.token);
+
+		await Promise.all([
+			this.cacheManager.del(tokenDto.token),
+			this.cacheManager.del(payload.sub),
+			this.cacheManager.del(payload.email)
+		]);
 
 		return {
 			message: 'Logout successfully.'
