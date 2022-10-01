@@ -33,16 +33,16 @@ export class User {
 	@Column({ type: 'enum', enum: SourceType, default: SourceType.WEB })
 	source: string;
 
-	@Column({ type: 'text', unique: true, nullable: true })
+	@Column({ type: 'text', name: 'google_id', unique: true, nullable: true })
 	googleId: string;
 
-	@Column({ type: 'text', nullable: false, default: '' })
+	@Column({ type: 'text', name: 'image_url', nullable: false, default: '' })
 	imageUrl: string;
 
-	@Column({ type: 'timestamp with time zone', nullable: false, default: () => 'CURRENT_TIMESTAMP' })
+	@Column({ type: 'timestamp with time zone', name: 'created_at', nullable: false, default: () => 'CURRENT_TIMESTAMP' })
 	createdAt: Date;
 
-	@Column({ type: 'timestamp with time zone', nullable: false, default: () => 'CURRENT_TIMESTAMP' })
+	@Column({ type: 'timestamp with time zone', name: 'updated_at', nullable: false, default: () => 'CURRENT_TIMESTAMP' })
 	updatedAt: Date;
 
 	@OneToMany(() => Reportee, (reportee) => reportee.reporteeUser)

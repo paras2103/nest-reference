@@ -7,24 +7,24 @@ export class Reportee {
 	@PrimaryGeneratedColumn('uuid')
 	id: string;
 
-	@Column({ type: 'uuid', nullable: false })
+	@Column({ type: 'uuid', name: 'member_id', nullable: false })
 	memberId: string;
 
-	@Column({ type: 'uuid', nullable: false })
+	@Column({ type: 'uuid', name: 'reportee_id', nullable: false })
 	reporteeId: string;
 
 	@Column({ type: 'boolean', nullable: false, default: false })
 	archive: boolean;
 
-	@Column({ type: 'timestamp with time zone', nullable: false, default: () => 'CURRENT_TIMESTAMP' })
+	@Column({ type: 'timestamp with time zone', name: 'created_at', nullable: false, default: () => 'CURRENT_TIMESTAMP' })
 	createdAt: Date;
 
-	@Column({ type: 'timestamp with time zone', nullable: false, default: () => 'CURRENT_TIMESTAMP' })
+	@Column({ type: 'timestamp with time zone', name: 'updated_at', nullable: false, default: () => 'CURRENT_TIMESTAMP' })
 	updatedAt: Date;
 
 	@ManyToOne(() => User, (user) => user.reporteeDetails)
 	@JoinColumn({
-		name: 'reporteeId',
+		name: 'reportee_id',
 		referencedColumnName: 'id'
 	})
 	reporteeUser: User;
