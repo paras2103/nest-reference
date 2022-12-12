@@ -20,6 +20,8 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
 	}
 
 	async validate(request: Request, accessToken: string, refreshToken: string, profile: any, done: VerifyCallback): Promise<any> {
+		console.log('accessToken: ', accessToken);
+		console.log('refreshToken: ', refreshToken);
 		const { emails, id: googleId, displayName: name, photos } = profile;
 		const email = emails[0].value;
 		const imageUrl = photos[0].value;
@@ -29,7 +31,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
 
 		const user = await this.userService.findOneByEmail(email);
 		if (!user) {
-			let userObj = {
+			const userObj = {
 				googleId,
 				email,
 				name,
