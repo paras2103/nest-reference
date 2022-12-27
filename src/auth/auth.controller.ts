@@ -8,6 +8,7 @@ import { RefreshTokenGuard } from '../common/gaurd';
 
 import { GoogleLoginDto } from './dto/google-login.dto';
 import { TokenDto } from './dto/token.dto';
+import { GoogleCodeLoginDto } from './dto/google-code-login.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -42,6 +43,20 @@ export class AuthController {
 	@Post('google-login')
 	googleLogin(@Body() googleLoginDto: GoogleLoginDto) {
 		return this.authService.googleLogin(googleLoginDto).catch((error: Error) => {
+			throw new HttpException(
+				{
+					message: 'Unauthorized'
+				},
+				HttpStatus.UNAUTHORIZED
+			);
+		});
+	}
+
+	@Public()
+	@Post('google-code-login')
+	googleCodeLogin(@Body() googleCodeLoginDto: GoogleCodeLoginDto) {
+		return this.authService.googleCodeLogin(googleCodeLoginDto).catch((error: Error) => {
+			console.log('error: ', error);
 			throw new HttpException(
 				{
 					message: 'Unauthorized'
