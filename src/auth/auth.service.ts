@@ -4,8 +4,6 @@ import { ConfigService } from '@nestjs/config';
 
 import { OAuth2Client } from 'google-auth-library';
 
-import { google } from 'googleapis';
-
 import { UserService } from '../user/user.service';
 import { RedisCacheService } from '../common/service/redis-cache.service';
 
@@ -14,6 +12,7 @@ import { JwtPayload, Tokens } from './types';
 import { GoogleLoginDto } from './dto/google-login.dto';
 import { TokenDto } from './dto/token.dto';
 import { GoogleCodeLoginDto } from './dto/google-code-login.dto';
+import { GoogleRefreshTokenDto } from './dto/google-refresh-token.dto';
 
 @Injectable()
 export class AuthService {
@@ -96,7 +95,7 @@ export class AuthService {
 	}
 
 	async googleCodeLogin(googleCodeLoginDto: GoogleCodeLoginDto): Promise<any> {
-		const oauth2Client = new google.auth.OAuth2(
+		const oauth2Client = new OAuth2Client(
 			this.configService.get<string>('google.clientId'),
 			this.configService.get<string>('google.clientSecret'),
 			'postmessage'
@@ -141,6 +140,24 @@ export class AuthService {
 			tokens: userTokens,
 			googleTokens: tokens,
 			user
+		};
+	}
+
+	async refreshGoogleToken(googleRefreshTokenDto: GoogleRefreshTokenDto): Promise<any> {
+		const oauth2Client = new OAuth2Client(
+			this.configService.get<string>('google.clientId'),
+			this.configService.get<string>('google.clientSecret'),
+			'postmessage'
+		);
+
+		oauth2Client.setCredentials({
+			refresh_token: googleRefreshTokenDto.token
+		});
+
+		const { credentials } = await oauth2Client.refreshAccessToken();
+
+		return {
+			googleTokens: credentials
 		};
 	}
 
