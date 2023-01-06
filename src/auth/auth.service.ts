@@ -11,6 +11,8 @@ import { JwtPayload, Tokens } from './types';
 
 import { GoogleLoginDto } from './dto/google-login.dto';
 import { TokenDto } from './dto/token.dto';
+import { GoogleCodeLoginDto } from './dto/google-code-login.dto';
+import { GoogleRefreshTokenDto } from './dto/google-refresh-token.dto';
 
 @Injectable()
 export class AuthService {
@@ -34,7 +36,7 @@ export class AuthService {
 
 		const tokens = await this.getTokens(payload);
 
-		let yearTTL = 365 * 24 * 60 * 60;
+		const yearTTL = 365 * 24 * 60 * 60;
 		await this.cacheManager.set(tokens.refresh_token, payload, yearTTL);
 		await this.cacheManager.set(user.userId, user, yearTTL);
 
@@ -45,17 +47,17 @@ export class AuthService {
 	}
 
 	async googleLogin(googleLoginDto: GoogleLoginDto) {
-		let cachedToken = await this.cacheManager.get(googleLoginDto.idToken);
+		const cachedToken = await this.cacheManager.get(googleLoginDto.idToken);
 		if (cachedToken) {
 			throw new UnauthorizedException();
 		}
 
-		let client = new OAuth2Client(this.configService.get<string>('google.clientId'));
+		const client = new OAuth2Client(this.configService.get<string>('google.clientId'));
 		const ticket = await client.verifyIdToken({
 			idToken: googleLoginDto.idToken
 		});
 
-		let { name, email, picture, sub: googleId, email_verified, hd: organization } = ticket.getPayload();
+		const { name, email, picture, sub: googleId, email_verified, hd: organization } = ticket.getPayload();
 
 		if (!email_verified) {
 			throw new UnauthorizedException();
@@ -64,7 +66,7 @@ export class AuthService {
 		// TODO: google user group validation check
 		// provisioning API
 
-		let user = await this.userService.findOneByEmail(email);
+		const user = await this.userService.findOneByEmail(email);
 
 		if (!user) {
 			throw new UnauthorizedException();
@@ -79,8 +81,8 @@ export class AuthService {
 
 		const tokens = await this.getTokens(payload);
 
-		let yearTTL = 365 * 24 * 60 * 60;
-		let googleTokenTTL = 25 * 60;
+		const yearTTL = 365 * 24 * 60 * 60;
+		const googleTokenTTL = 25 * 60;
 
 		await this.cacheManager.set(tokens.refresh_token, payload, yearTTL);
 		await this.cacheManager.set(user.userId, user, yearTTL);
@@ -89,6 +91,73 @@ export class AuthService {
 		return {
 			tokens,
 			user
+		};
+	}
+
+	async googleCodeLogin(googleCodeLoginDto: GoogleCodeLoginDto): Promise<any> {
+		const oauth2Client = new OAuth2Client(
+			this.configService.get<string>('google.clientId'),
+			this.configService.get<string>('google.clientSecret'),
+			'postmessage'
+		);
+
+		const { tokens } = await oauth2Client.getToken(googleCodeLoginDto.code);
+
+		const ticket = await oauth2Client.verifyIdToken({
+			idToken: tokens.id_token
+		});
+
+		const { email, email_verified } = ticket.getPayload();
+
+		if (!email_verified) {
+			throw new UnauthorizedException();
+		}
+
+		// TODO: google user group validation check
+		// provisioning API
+
+		const user = await this.userService.findOneByEmail(email);
+
+		if (!user) {
+			throw new UnauthorizedException();
+		}
+
+		const payload = {
+			sub: user.userId,
+			email: user.email,
+			name: user.name,
+			roleCodes: user.roleCodes
+		};
+
+		const userTokens = await this.getTokens(payload);
+
+		const TTL = 7 * 24 * 60 * 60;
+
+		await this.cacheManager.set(userTokens.refresh_token, payload, TTL);
+		await this.cacheManager.set(user.userId, user, TTL);
+
+		return {
+			tokens: userTokens,
+			googleTokens: tokens,
+			user
+		};
+	}
+
+	async refreshGoogleToken(googleRefreshTokenDto: GoogleRefreshTokenDto): Promise<any> {
+		const oauth2Client = new OAuth2Client(
+			this.configService.get<string>('google.clientId'),
+			this.configService.get<string>('google.clientSecret'),
+			'postmessage'
+		);
+
+		oauth2Client.setCredentials({
+			refresh_token: googleRefreshTokenDto.token
+		});
+
+		const { credentials } = await oauth2Client.refreshAccessToken();
+
+		return {
+			googleTokens: credentials
 		};
 	}
 
@@ -124,14 +193,14 @@ export class AuthService {
 			throw new UnauthorizedException();
 		}
 
-		let payload = {
+		const payload = {
 			sub: userId,
 			email: jwtUserData.email,
 			name: jwtUserData.name,
 			roleCodes: user.roleCodes
 		};
 
-		let access_token = this.jwtService.sign(payload, {
+		const access_token = this.jwtService.sign(payload, {
 			secret: this.configService.get<string>('jwt.accessTokenSecret'),
 			expiresIn: this.configService.get<string>('jwt.accessTokenExpiration')
 		});
@@ -147,7 +216,7 @@ export class AuthService {
 		if (!cachedToken) {
 			throw new HttpException('Invalid token', HttpStatus.BAD_REQUEST);
 		}
-		let payload = this.parseJwt(tokenDto.token);
+		const payload = this.parseJwt(tokenDto.token);
 
 		await Promise.all([
 			this.cacheManager.del(tokenDto.token),
