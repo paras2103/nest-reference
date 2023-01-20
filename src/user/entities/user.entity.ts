@@ -2,6 +2,7 @@ import { Column, Entity, PrimaryGeneratedColumn, JoinColumn, ManyToOne, OneToMan
 
 import { Reportee } from './reportee.entity';
 import { UserRoleMapping } from './user-role-mapping.entity';
+import { UserDevice } from './user-device.entity';
 
 export enum SourceType {
 	WEB = 'web',
@@ -50,4 +51,7 @@ export class User {
 
 	@OneToMany(() => UserRoleMapping, (userRoleMapping) => userRoleMapping.user)
 	userRoleMappings: UserRoleMapping[];
+
+	@OneToMany(() => UserDevice, (userDevice) => userDevice.user)
+	userDevices: UserDevice[];
 }
