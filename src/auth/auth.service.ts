@@ -97,21 +97,23 @@ export class AuthService {
 	}
 
 	async getGoogleClient(deviceType: string) {
-		let clientId = '';
 		if (deviceType === DeviceType.WEB) {
-			clientId = this.configService.get<string>('google.clientId');
+			return new OAuth2Client(
+				this.configService.get<string>('google.clientId'),
+				this.configService.get<string>('google.clientSecret'),
+				'postmessage'
+			);
 		} else if (deviceType === DeviceType.ANDROID) {
-			clientId = this.configService.get<string>('google.androidClientId');
+			return new OAuth2Client(this.configService.get<string>('google.androidClientId'));
 		} else if (deviceType === DeviceType.IOS) {
-			clientId = this.configService.get<string>('google.iosClientId');
-		} else {
-			this.configService.get<string>('google.clientId');
+			return new OAuth2Client(this.configService.get<string>('google.iosClientId'));
 		}
-		const clientSecret = this.configService.get<string>('google.clientSecret');
 
-		const oauth2Client = new OAuth2Client(clientId, clientSecret, 'postmessage');
-
-		return oauth2Client;
+		return new OAuth2Client(
+			this.configService.get<string>('google.clientId'),
+			this.configService.get<string>('google.clientSecret'),
+			'postmessage'
+		);
 	}
 
 	async googleCodeLogin(googleCodeLoginDto: GoogleCodeLoginDto): Promise<any> {
@@ -160,7 +162,7 @@ export class AuthService {
 
 		return {
 			tokens: userTokens,
-			// googleTokens: tokens,
+			googleTokens: tokens,
 			user
 		};
 	}
