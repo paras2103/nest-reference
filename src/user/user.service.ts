@@ -1,3 +1,4 @@
+import { Cache } from 'cache-manager';
 import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
@@ -10,11 +11,10 @@ import { User } from './entities/user.entity';
 import { Reportee } from './entities/reportee.entity';
 import { Role } from './entities/role.entity';
 import { UserRoleMapping } from './entities/user-role-mapping.entity';
+import { UserDevice } from './entities/user-device.entity';
 
 import { toUserDto, toUserListDto } from './mapper';
 
-import { JARVIS_ROLES, JARVIS_ADMIN_USERS } from '../common/constants/role';
-import { JARVIS_ORGANIZATION } from '../common/constants/organization';
 import { RedisCacheService } from '../common/service/redis-cache.service';
 
 @Injectable()
@@ -28,11 +28,13 @@ export class UserService {
 		@InjectRepository(Role)
 		private roleRepo: Repository<Role>,
 		@InjectRepository(UserRoleMapping)
-		private userRoleMappingRepo: Repository<UserRoleMapping>
+		private userRoleMappingRepo: Repository<UserRoleMapping>,
+		@InjectRepository(UserDevice)
+		private userDeviceRepo: Repository<UserDevice>
 	) {}
 
 	async checkUserById(userId: string) {
-		let user = await this.userRepo.findOne({
+		const user = await this.userRepo.findOne({
 			where: {
 				id: userId,
 				archive: false
@@ -53,26 +55,24 @@ export class UserService {
 	}
 
 	async create(createUserDto: CreateUserDto) {
-		let dbUser = await this.findOneByEmail(createUserDto.email);
+		const dbUser = await this.findOneByEmail(createUserDto.email);
 		if (dbUser) {
 			throw new HttpException('User already exists.', HttpStatus.BAD_REQUEST);
 		}
 
-		let user = this.userRepo.create(createUserDto);
+		const user = this.userRepo.create(createUserDto);
 		await this.userRepo.save(user);
 
-		let roles = await this.getUserRole(user.id);
+		const roles = await this.getUserRole(user.id);
 
 		return {
 			message: 'User added successfully',
-			user: toUserDto(user, [], roles)
+			user: toUserDto(user, [], roles, [])
 		};
 	}
 
-	async update(userId: string, updateUserDto: UpdateUserDto) {}
-
 	async find() {
-		let dbUsers = await this.userRepo.find({
+		const dbUsers = await this.userRepo.find({
 			where: {
 				archive: false
 			},
@@ -83,20 +83,22 @@ export class UserService {
 	}
 
 	async findAll() {
-		let dbUsers = await this.userRepo.find({
+		const dbUsers = await this.userRepo.find({
 			relations: ['reporteeDetails', 'reporteeDetails.reporteeUser']
 		});
 
 		return toUserListDto(dbUsers);
 	}
 
-	async findOne(userId: string) {
-		let cacheUser = await this.cacheManager.get(userId);
-		if (cacheUser) {
-			return cacheUser;
+	async findOne(userId: string, cache = true) {
+		if (cache) {
+			const cacheUser = await this.cacheManager.get(userId);
+			if (cacheUser) {
+				return cacheUser;
+			}
 		}
 
-		let dbUser = await this.userRepo.findOne({
+		const dbUser = await this.userRepo.findOne({
 			where: {
 				id: userId,
 				archive: false
@@ -112,10 +114,14 @@ export class UserService {
 			);
 		}
 
-		const [reporteeList, roles] = await Promise.all([this.getReporteeList(dbUser.id), await this.getUserRole(dbUser.id)]);
-		let user = toUserDto(dbUser, reporteeList, roles);
+		const [reporteeList, roles, devices] = await Promise.all([
+			this.getReporteeList(dbUser.id),
+			this.getUserRole(dbUser.id),
+			this.getUserDevices(dbUser.id)
+		]);
+		const user = toUserDto(dbUser, reporteeList, roles, devices);
 
-		let yearTTL = 365 * 24 * 60 * 60;
+		const yearTTL = 365 * 24 * 60 * 60;
 		await this.cacheManager.set(user.userId, user, yearTTL);
 		await this.cacheManager.set(user.email, user, yearTTL);
 
@@ -123,12 +129,12 @@ export class UserService {
 	}
 
 	async findOneByEmail(email: string) {
-		let cacheUser = await this.cacheManager.get(email);
+		const cacheUser = await this.cacheManager.get(email);
 		if (cacheUser) {
 			return cacheUser;
 		}
 
-		let dbUser = await this.userRepo.findOne({
+		const dbUser = await this.userRepo.findOne({
 			where: {
 				email,
 				archive: false
@@ -144,18 +150,12 @@ export class UserService {
 			);
 		}
 
-		const [reporteeList, roles] = await Promise.all([this.getReporteeList(dbUser.id), await this.getUserRole(dbUser.id)]);
-		let user = toUserDto(dbUser, reporteeList, roles);
-
-		let yearTTL = 365 * 24 * 60 * 60;
-		await this.cacheManager.set(user.userId, user, yearTTL);
-		await this.cacheManager.set(user.email, user, yearTTL);
-
+		const user = await this.findOne(dbUser.id);
 		return user;
 	}
 
 	async findOneByName(name: string) {
-		let dbUser = await this.userRepo.findOne({
+		const dbUser = await this.userRepo.findOne({
 			where: {
 				name: Raw(() => `LOWER(name) = LOWER(:name)`, { name }),
 				archive: false
@@ -171,13 +171,7 @@ export class UserService {
 			);
 		}
 
-		const [reporteeList, roles] = await Promise.all([this.getReporteeList(dbUser.id), await this.getUserRole(dbUser.id)]);
-		let user = toUserDto(dbUser, reporteeList, roles);
-
-		let yearTTL = 365 * 24 * 60 * 60;
-		await this.cacheManager.set(user.userId, user, yearTTL);
-		await this.cacheManager.set(user.email, user, yearTTL);
-
+		const user = await this.findOne(dbUser.id);
 		return user;
 	}
 
@@ -198,6 +192,34 @@ export class UserService {
 				archive: false
 			},
 			relations: ['role']
+		});
+	}
+
+	async getUserDevices(userId: string) {
+		return this.userDeviceRepo.find({
+			where: {
+				userId,
+				archive: false
+			}
+		});
+	}
+
+	async findOrCreateUserDevice(userId: string, deviceToken: string, deviceType: string) {
+		const dbDevice = await this.userDeviceRepo.findOne({
+			where: {
+				userId,
+				deviceToken
+			}
+		});
+
+		if (dbDevice) {
+			return dbDevice;
+		}
+
+		return this.userDeviceRepo.save({
+			userId,
+			deviceToken,
+			deviceType
 		});
 	}
 }
