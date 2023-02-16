@@ -96,35 +96,13 @@ export class AuthService {
 		};
 	}
 
-	async getGoogleClient(deviceType: string) {
-		if (deviceType === DeviceType.WEB) {
-			return new OAuth2Client(
-				this.configService.get<string>('google.clientId'),
-				this.configService.get<string>('google.clientSecret'),
-				'postmessage'
-			);
-		} else if (deviceType === DeviceType.ANDROID) {
-			// TODO: wrong method need to fix later
-			// return new OAuth2Client(this.configService.get<string>('google.androidClientId'));
-			return new OAuth2Client(
-				this.configService.get<string>('google.clientId'),
-				this.configService.get<string>('google.clientSecret')
-			);
-		} else if (deviceType === DeviceType.IOS) {
-			return new OAuth2Client(this.configService.get<string>('google.iosClientId'));
-		}
-
-		return new OAuth2Client(
-			this.configService.get<string>('google.clientId'),
-			this.configService.get<string>('google.clientSecret'),
-			'postmessage'
-		);
-	}
-
 	async googleCodeLogin(googleCodeLoginDto: GoogleCodeLoginDto): Promise<any> {
 		const { code, deviceToken, deviceType } = googleCodeLoginDto;
 
-		const oauth2Client = await this.getGoogleClient(deviceType);
+		const oauth2Client = new OAuth2Client(
+			this.configService.get<string>('google.clientId'),
+			this.configService.get<string>('google.clientSecret')
+		);
 		const { tokens } = await oauth2Client.getToken(code);
 
 		const ticket = await oauth2Client.verifyIdToken({
