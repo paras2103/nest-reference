@@ -140,7 +140,7 @@ export class AuthService {
 		// TODO: google user group validation check
 		// provisioning API
 
-		let user = await this.userService.findOneByEmail('amit@gkmit.co');
+		let user = await this.userService.findOneByEmail(email);
 
 		if (!user) {
 			throw new UnauthorizedException();
