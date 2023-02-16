@@ -104,7 +104,12 @@ export class AuthService {
 				'postmessage'
 			);
 		} else if (deviceType === DeviceType.ANDROID) {
-			return new OAuth2Client(this.configService.get<string>('google.androidClientId'));
+			// TODO: wrong method need to fix later
+			// return new OAuth2Client(this.configService.get<string>('google.androidClientId'));
+			return new OAuth2Client(
+				this.configService.get<string>('google.clientId'),
+				this.configService.get<string>('google.clientSecret')
+			);
 		} else if (deviceType === DeviceType.IOS) {
 			return new OAuth2Client(this.configService.get<string>('google.iosClientId'));
 		}
