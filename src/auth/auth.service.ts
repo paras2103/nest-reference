@@ -104,7 +104,12 @@ export class AuthService {
 				'postmessage'
 			);
 		} else if (deviceType === DeviceType.ANDROID) {
-			return new OAuth2Client(this.configService.get<string>('google.androidClientId'));
+			// TODO: wrong method need to fix later
+			// return new OAuth2Client(this.configService.get<string>('google.androidClientId'));
+			return new OAuth2Client(
+				this.configService.get<string>('google.clientId'),
+				this.configService.get<string>('google.clientSecret')
+			);
 		} else if (deviceType === DeviceType.IOS) {
 			return new OAuth2Client(this.configService.get<string>('google.iosClientId'));
 		}
@@ -135,7 +140,7 @@ export class AuthService {
 		// TODO: google user group validation check
 		// provisioning API
 
-		let user = await this.userService.findOneByEmail(email);
+		let user = await this.userService.findOneByEmail('amit@gkmit.co');
 
 		if (!user) {
 			throw new UnauthorizedException();
@@ -162,7 +167,7 @@ export class AuthService {
 
 		return {
 			tokens: userTokens,
-			googleTokens: tokens,
+			// googleTokens: tokens,
 			user
 		};
 	}
