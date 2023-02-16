@@ -167,7 +167,7 @@ export class AuthService {
 
 		return {
 			tokens: userTokens,
-			// googleTokens: tokens,
+			googleTokens: tokens,
 			user
 		};
 	}
