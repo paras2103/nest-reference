@@ -1,7 +1,9 @@
 FROM node:14.3.0
-RUN apt-get update && apt-get install -y vim
-COPY . /code
 WORKDIR /code
+RUN apt-get update && apt-get install -y vim
+COPY package.json /code
 RUN npm i
+COPY . ./
+RUN npm run build
 ENTRYPOINT ["/bin/bash", "/code/entrypoint.sh"]
 CMD ["npm", "run", "start:prod"]
