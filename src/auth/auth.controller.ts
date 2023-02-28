@@ -22,11 +22,6 @@ export class AuthController {
 	}
 
 	@Public()
-	@Get('google')
-	@UseGuards(AuthGuard('google'))
-	async googleAuth() {}
-
-	@Public()
 	@Get('google/redirect')
 	@UseGuards(AuthGuard('google'))
 	googleAuthRedirect(@GetCurrentUser() user) {

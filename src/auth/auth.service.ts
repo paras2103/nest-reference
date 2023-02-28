@@ -14,6 +14,8 @@ import { TokenDto } from './dto/token.dto';
 import { GoogleCodeLoginDto } from './dto/google-code-login.dto';
 import { GoogleRefreshTokenDto } from './dto/google-refresh-token.dto';
 
+import { DeviceType } from '../user/entities/user-device.entity';
+
 @Injectable()
 export class AuthService {
 	constructor(
@@ -94,14 +96,41 @@ export class AuthService {
 		};
 	}
 
-	async googleCodeLogin(googleCodeLoginDto: GoogleCodeLoginDto): Promise<any> {
-		const oauth2Client = new OAuth2Client(
+	async getGoogleClient(deviceType: string) {
+		if (deviceType === DeviceType.WEB) {
+			return new OAuth2Client(
+				this.configService.get<string>('google.clientId'),
+				this.configService.get<string>('google.clientSecret'),
+				'postmessage'
+			);
+		} else if (deviceType === DeviceType.ANDROID) {
+			// TODO: wrong method need to fix later
+			// return new OAuth2Client(this.configService.get<string>('google.androidClientId'));
+			return new OAuth2Client(
+				this.configService.get<string>('google.clientId'),
+				this.configService.get<string>('google.clientSecret')
+			);
+		} else if (deviceType === DeviceType.IOS) {
+			// TODO: wrong method need to fix later
+			// return new OAuth2Client(this.configService.get<string>('google.iosClientId'));
+			return new OAuth2Client(
+				this.configService.get<string>('google.clientId'),
+				this.configService.get<string>('google.clientSecret')
+			);
+		}
+
+		return new OAuth2Client(
 			this.configService.get<string>('google.clientId'),
 			this.configService.get<string>('google.clientSecret'),
 			'postmessage'
 		);
+	}
 
-		const { tokens } = await oauth2Client.getToken(googleCodeLoginDto.code);
+	async googleCodeLogin(googleCodeLoginDto: GoogleCodeLoginDto): Promise<any> {
+		const { code, deviceToken, deviceType } = googleCodeLoginDto;
+
+		const oauth2Client = await this.getGoogleClient(deviceType);
+		const { tokens } = await oauth2Client.getToken(code);
 
 		const ticket = await oauth2Client.verifyIdToken({
 			idToken: tokens.id_token
@@ -116,14 +145,19 @@ export class AuthService {
 		// TODO: google user group validation check
 		// provisioning API
 
-		const user = await this.userService.findOneByEmail(email);
+		let user = await this.userService.findOneByEmail(email);
 
 		if (!user) {
 			throw new UnauthorizedException();
 		}
 
+		const userDevice = await this.userService.findOrCreateUserDevice(user.userId, deviceToken, deviceType);
+
+		user = await this.userService.findOne(user.userId, false);
+
 		const payload = {
 			sub: user.userId,
+			deviceId: userDevice.id,
 			email: user.email,
 			name: user.name,
 			roleCodes: user.roleCodes
@@ -181,7 +215,7 @@ export class AuthService {
 
 	async createAccessTokenFromRefreshToken(userId: string, jwtUserData: any): Promise<Tokens> {
 		const [user, userRefreshToken] = await Promise.all([
-			this.userService.findOne(userId),
+			this.userService.findOne(userId, true),
 			this.cacheManager.get(jwtUserData.refreshToken)
 		]);
 
