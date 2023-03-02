@@ -29,7 +29,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
 		// TODO: google user group validation check
 		// provisioning API
 
-		const user = await this.userService.findOneByEmail(email);
+		const user = await this.userService.findOneByEmail(email, false);
 		if (!user) {
 			const userObj = {
 				googleId,
