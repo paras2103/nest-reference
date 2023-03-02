@@ -128,10 +128,12 @@ export class UserService {
 		return user;
 	}
 
-	async findOneByEmail(email: string) {
-		const cacheUser = await this.cacheManager.get(email);
-		if (cacheUser) {
-			return cacheUser;
+	async findOneByEmail(email: string, cache = true) {
+		if (cache) {
+			const cacheUser = await this.cacheManager.get(email);
+			if (cacheUser) {
+				return cacheUser;
+			}
 		}
 
 		const dbUser = await this.userRepo.findOne({
