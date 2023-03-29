@@ -145,15 +145,15 @@ export class AuthService {
 		// TODO: google user group validation check
 		// provisioning API
 
-		let user = await this.userService.findOneByEmail(email, false);
+		const userByEmail = await this.userService.findOneByEmail(email, false);
 
-		if (!user) {
+		if (!userByEmail) {
 			throw new UnauthorizedException();
 		}
 
-		const userDevice = await this.userService.findOrCreateUserDevice(user.userId, deviceToken, deviceType);
+		const userDevice = await this.userService.findOrCreateUserDevice(userByEmail.userId, deviceToken, deviceType);
 
-		user = await this.userService.findOne(user.userId, false);
+		const user = await this.userService.findOne(userByEmail.userId, false);
 
 		const payload = {
 			sub: user.userId,
@@ -165,10 +165,9 @@ export class AuthService {
 
 		const userTokens = await this.getTokens(payload);
 
-		const TTL = 7 * 24 * 60 * 60;
+		const TTL = 30 * 24 * 60 * 60;
 
 		await this.cacheManager.set(userTokens.refresh_token, payload, TTL);
-		await this.cacheManager.set(user.userId, user, TTL);
 
 		return {
 			tokens: userTokens,
@@ -229,6 +228,7 @@ export class AuthService {
 
 		const payload = {
 			sub: userId,
+			deviceId: jwtUserData.deviceId,
 			email: jwtUserData.email,
 			name: jwtUserData.name,
 			roleCodes: user.roleCodes

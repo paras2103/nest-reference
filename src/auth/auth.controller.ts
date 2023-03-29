@@ -63,7 +63,14 @@ export class AuthController {
 
 	@Post('google/token/refresh')
 	refreshGoogleToken(@Body() googleRefreshTokenDto: GoogleRefreshTokenDto) {
-		return this.authService.refreshGoogleToken(googleRefreshTokenDto);
+		return this.authService.refreshGoogleToken(googleRefreshTokenDto).catch((error: Error) => {
+			throw new HttpException(
+				{
+					message: error.message
+				},
+				HttpStatus.UNAUTHORIZED
+			);
+		});
 	}
 
 	@Public()
