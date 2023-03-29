@@ -200,13 +200,10 @@ export class AuthService {
 				secret: this.configService.get<string>('jwt.accessTokenSecret'),
 				expiresIn: this.configService.get<string>('jwt.accessTokenExpiration')
 			}),
-			this.jwtService.signAsync(
-				{ sub: payload.sub, email: payload.email },
-				{
-					secret: this.configService.get<string>('jwt.refreshTokenSecret'),
-					expiresIn: this.configService.get<string>('jwt.refreshTokenExpiration')
-				}
-			)
+			this.jwtService.signAsync(payload, {
+				secret: this.configService.get<string>('jwt.refreshTokenSecret'),
+				expiresIn: this.configService.get<string>('jwt.refreshTokenExpiration')
+			})
 		]);
 
 		return {
@@ -231,6 +228,7 @@ export class AuthService {
 
 		const payload = {
 			sub: userId,
+			deviceId: jwtUserData.deviceId,
 			email: jwtUserData.email,
 			name: jwtUserData.name,
 			roleCodes: user.roleCodes
