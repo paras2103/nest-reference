@@ -15,7 +15,7 @@ import configuration from './config/configuration';
 import { APP_GUARD } from '@nestjs/core';
 import { AccessTokenGuard } from './common/gaurd/access-token.guard';
 
-import ormconfig from '../ormconfig';
+import { config } from '../ormconfig';
 
 @Module({
 	imports: [
@@ -25,7 +25,7 @@ import ormconfig from '../ormconfig';
 			load: [configuration]
 			// envFilePath: [`.env.${process.env.STAGE}`],
 		}),
-		TypeOrmModule.forRoot(ormconfig),
+		TypeOrmModule.forRoot(config),
 		AuthModule,
 		UserModule
 	],
