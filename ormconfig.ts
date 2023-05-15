@@ -11,10 +11,7 @@ const config: PostgresConnectionOptions = {
 	password: process.env.DB_PASSWORD,
 	database: process.env.DB_DATABSE,
 	entities: ['dist/**/*.entity.js'],
-	migrations: ['dist/src/migrations/*.js'],
-	cli: {
-		migrationsDir: 'src/migrations'
-	}
+	migrations: ['dist/src/migrations/*.js']
 };
 
 export default config;
