@@ -5,5 +5,5 @@ COPY package.json /code
 RUN npm i
 COPY . ./
 RUN npm run build
-ENTRYPOINT ["/bin/bash", "/code/entrypoint.sh"]
+#ENTRYPOINT ["/bin/bash", "/code/entrypoint.sh"]
 CMD ["npm", "run", "start:prod"]
