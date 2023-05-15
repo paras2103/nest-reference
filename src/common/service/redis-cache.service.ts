@@ -11,7 +11,7 @@ export class RedisCacheService {
 
 	async set(key, value, timeout = 0) {
 		if (timeout) {
-			return this.cache.set(key, value, { ttl: timeout });
+			return this.cache.set(key, value, +timeout);
 		} else {
 			return this.cache.set(key, value);
 		}

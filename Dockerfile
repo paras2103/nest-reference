@@ -1,4 +1,4 @@
-FROM node:14.3.0
+FROM node:16.17.0
 WORKDIR /code
 RUN apt-get update && apt-get install -y vim
 COPY package.json /code
