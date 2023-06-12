@@ -39,6 +39,7 @@ export class AuthController {
 	@Post('google-login')
 	googleLogin(@Body() googleLoginDto: GoogleLoginDto) {
 		return this.authService.googleLogin(googleLoginDto).catch((error: Error) => {
+			console.log('error: ', error);
 			throw new HttpException(
 				{
 					message: 'Unauthorized'
@@ -52,6 +53,7 @@ export class AuthController {
 	@Post('google/login')
 	googleCodeLogin(@Body() googleCodeLoginDto: GoogleCodeLoginDto) {
 		return this.authService.googleCodeLogin(googleCodeLoginDto).catch((error: Error) => {
+			console.log('error: ', error);
 			throw new HttpException(
 				{
 					message: 'Unauthorized'
@@ -64,6 +66,7 @@ export class AuthController {
 	@Post('google/token/refresh')
 	refreshGoogleToken(@Body() googleRefreshTokenDto: GoogleRefreshTokenDto) {
 		return this.authService.refreshGoogleToken(googleRefreshTokenDto).catch((error: Error) => {
+			console.log('error refreshGoogleToken:', error);
 			throw new HttpException(
 				{
 					message: error.message
