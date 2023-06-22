@@ -152,6 +152,7 @@ export class AuthService {
 		}
 
 		const userDevice = await this.userService.findOrCreateUserDevice(userByEmail.userId, deviceToken, deviceType);
+		await this.userService.saveUserGoogleToken(userByEmail.userId, tokens.access_token, tokens.refresh_token);
 
 		const user = await this.userService.findOne(userByEmail.userId, false);
 
@@ -176,7 +177,7 @@ export class AuthService {
 		};
 	}
 
-	async refreshGoogleToken(googleRefreshTokenDto: GoogleRefreshTokenDto): Promise<any> {
+	async refreshGoogleToken(googleRefreshTokenDto: GoogleRefreshTokenDto, userId: string): Promise<any> {
 		const oauth2Client = new OAuth2Client(
 			this.configService.get<string>('google.clientId'),
 			this.configService.get<string>('google.clientSecret'),
@@ -188,7 +189,7 @@ export class AuthService {
 		});
 
 		const { credentials } = await oauth2Client.refreshAccessToken();
-
+		await this.userService.updateUserGoogleToken(userId, credentials.access_token);
 		return {
 			googleTokens: credentials
 		};
@@ -246,16 +247,12 @@ export class AuthService {
 	}
 
 	async logout(tokenDto: TokenDto) {
-		const cachedToken = await this.cacheManager.get(tokenDto.token);
-		if (!cachedToken) {
-			throw new HttpException('Invalid token', HttpStatus.BAD_REQUEST);
-		}
 		const payload = this.parseJwt(tokenDto.token);
-
 		await Promise.all([
 			this.cacheManager.del(tokenDto.token),
 			this.cacheManager.del(payload.sub),
-			this.cacheManager.del(payload.email)
+			this.cacheManager.del(payload.email),
+			this.userService.deleteUserGoogleToken(payload.sub)
 		]);
 
 		return {

@@ -64,8 +64,8 @@ export class AuthController {
 	}
 
 	@Post('google/token/refresh')
-	refreshGoogleToken(@Body() googleRefreshTokenDto: GoogleRefreshTokenDto) {
-		return this.authService.refreshGoogleToken(googleRefreshTokenDto).catch((error: Error) => {
+	refreshGoogleToken(@Body() googleRefreshTokenDto: GoogleRefreshTokenDto, @GetCurrentUser() user) {
+		return this.authService.refreshGoogleToken(googleRefreshTokenDto, user.userId).catch((error: Error) => {
 			console.log('error refreshGoogleToken:', error);
 			throw new HttpException(
 				{
