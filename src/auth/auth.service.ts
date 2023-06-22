@@ -152,6 +152,7 @@ export class AuthService {
 		}
 
 		const userDevice = await this.userService.findOrCreateUserDevice(userByEmail.userId, deviceToken, deviceType);
+		await this.userService.saveGoogleToken(userByEmail.userId, tokens.access_token, tokens.refresh_token);
 
 		const user = await this.userService.findOne(userByEmail.userId, false);
 

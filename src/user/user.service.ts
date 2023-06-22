@@ -1,17 +1,16 @@
-import { Cache } from 'cache-manager';
 import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Raw } from 'typeorm';
 
 import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
 
 import { User } from './entities/user.entity';
 import { Reportee } from './entities/reportee.entity';
 import { Role } from './entities/role.entity';
 import { UserRoleMapping } from './entities/user-role-mapping.entity';
 import { UserDevice } from './entities/user-device.entity';
+import { UserGoogleToken } from './entities/user-google-token.entity';
 
 import { toUserDto, toUserListDto } from './mapper';
 
@@ -30,7 +29,9 @@ export class UserService {
 		@InjectRepository(UserRoleMapping)
 		private userRoleMappingRepo: Repository<UserRoleMapping>,
 		@InjectRepository(UserDevice)
-		private userDeviceRepo: Repository<UserDevice>
+		private userDeviceRepo: Repository<UserDevice>,
+		@InjectRepository(UserGoogleToken)
+		private userGoogleToken: Repository<UserGoogleToken>
 	) {}
 
 	async checkUserById(userId: string) {
@@ -223,5 +224,27 @@ export class UserService {
 			deviceToken,
 			deviceType
 		});
+	}
+
+	async saveGoogleToken(userId: string, accessToken: string, refreshToken: string) {
+		await this.userGoogleToken.delete({
+			userId
+		});
+
+		return this.userDeviceRepo.save({
+			userId,
+			accessToken,
+			refreshToken
+		});
+	}
+
+	async updateGoogleToken(userId: string, accessToken: string) {
+		const userGoogleToken = await this.userGoogleToken.findOne({
+			where: {
+				userId
+			}
+		});
+		userGoogleToken.accessToken = accessToken;
+		await this.userGoogleToken.save(userGoogleToken);
 	}
 }
