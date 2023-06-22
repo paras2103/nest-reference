@@ -226,25 +226,33 @@ export class UserService {
 		});
 	}
 
-	async saveGoogleToken(userId: string, accessToken: string, refreshToken: string) {
+	async saveUserGoogleToken(userId: string, accessToken: string, refreshToken: string) {
 		await this.userGoogleToken.delete({
 			userId
 		});
 
-		return this.userDeviceRepo.save({
+		return this.userGoogleToken.save({
 			userId,
 			accessToken,
 			refreshToken
 		});
 	}
 
-	async updateGoogleToken(userId: string, accessToken: string) {
+	async updateUserGoogleToken(userId: string, accessToken: string) {
 		const userGoogleToken = await this.userGoogleToken.findOne({
 			where: {
 				userId
 			}
 		});
 		userGoogleToken.accessToken = accessToken;
+		userGoogleToken.updatedAt = new Date();
+
 		await this.userGoogleToken.save(userGoogleToken);
+	}
+
+	async deleteUserGoogleToken(userId: string) {
+		return this.userGoogleToken.delete({
+			userId
+		});
 	}
 }
