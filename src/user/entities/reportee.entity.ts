@@ -24,7 +24,7 @@ export class Reportee {
 
 	@ManyToOne(() => User, (user) => user.reporteeDetails)
 	@JoinColumn({
-		name: 'reportee_id',
+		name: 'member_id',
 		referencedColumnName: 'id'
 	})
 	reporteeUser: User;

@@ -2,6 +2,7 @@ import { User } from './entities/user.entity';
 import { Reportee } from './entities/reportee.entity';
 import { UserRoleMapping } from './entities/user-role-mapping.entity';
 import { UserDevice } from './entities/user-device.entity';
+import { ReportReportee } from './entities/reports-manager-reportee.entity';
 
 export const toUserListDto = (users: User[]) => {
 	return users.map((user) => {
@@ -26,12 +27,24 @@ export const toUserListDto = (users: User[]) => {
 					email: reportee.reporteeUser.email,
 					linkedin_url: reportee.reporteeUser.linkedin_url
 				};
+			}),
+			reportReportees: user.userReportReportees?.map((reportee) => {
+				return {
+					id: reportee.id,
+					name: reportee?.userReportee?.name
+				};
 			})
 		};
 	});
 };
 
-export const toUserDto = (user: User, reportees: Reportee[], userRoleMapping: UserRoleMapping[], userDevices: UserDevice[]) => {
+export const toUserDto = (
+	user: User,
+	reportees: Reportee[],
+	userRoleMapping: UserRoleMapping[],
+	userDevices: UserDevice[],
+	reportReportees: ReportReportee[]
+) => {
 	const userDetails = {
 		userId: user.id,
 		name: user.name,
@@ -62,6 +75,12 @@ export const toUserDto = (user: User, reportees: Reportee[], userRoleMapping: Us
 				deviceId: userDevice.id,
 				deviceToken: userDevice.deviceToken,
 				deviceType: userDevice.deviceType
+			};
+		}),
+		reportReportees: reportReportees.map((el) => {
+			return {
+				id: el.id,
+				name: el.userReportee?.name
 			};
 		})
 	};

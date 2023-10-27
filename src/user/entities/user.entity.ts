@@ -4,6 +4,7 @@ import { Reportee } from './reportee.entity';
 import { UserRoleMapping } from './user-role-mapping.entity';
 import { UserDevice } from './user-device.entity';
 import { UserGoogleToken } from './user-google-token.entity';
+import { ReportReportee } from './reports-manager-reportee.entity';
 
 export enum SourceType {
 	WEB = 'web',
@@ -58,4 +59,7 @@ export class User {
 
 	@OneToMany(() => UserGoogleToken, (userGoogleToken) => userGoogleToken.user)
 	userGoogleTokens: UserGoogleToken[];
+
+	@OneToMany(() => ReportReportee, (reportReportee) => reportReportee.userManager)
+	userReportReportees: ReportReportee[];
 }
