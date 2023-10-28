@@ -79,7 +79,7 @@ export const toUserDto = (
 		}),
 		reportReportees: reportReportees.map((el) => {
 			return {
-				id: el.id,
+				id: el.reporteeId,
 				name: el.userReportee?.name
 			};
 		})
