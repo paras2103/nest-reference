@@ -11,6 +11,7 @@ import { Role } from './entities/role.entity';
 import { UserRoleMapping } from './entities/user-role-mapping.entity';
 import { UserDevice } from './entities/user-device.entity';
 import { UserGoogleToken } from './entities/user-google-token.entity';
+import { ReportReportee } from './entities/reports-manager-reportee.entity';
 
 import { toUserDto, toUserListDto } from './mapper';
 
@@ -31,7 +32,9 @@ export class UserService {
 		@InjectRepository(UserDevice)
 		private userDeviceRepo: Repository<UserDevice>,
 		@InjectRepository(UserGoogleToken)
-		private userGoogleToken: Repository<UserGoogleToken>
+		private userGoogleToken: Repository<UserGoogleToken>,
+		@InjectRepository(ReportReportee)
+		private userReportReporteesRepo: Repository<ReportReportee>
 	) {}
 
 	async checkUserById(userId: string) {
@@ -68,7 +71,7 @@ export class UserService {
 
 		return {
 			message: 'User added successfully',
-			user: toUserDto(user, [], roles, [])
+			user: toUserDto(user, [], roles, [], [])
 		};
 	}
 
@@ -77,7 +80,7 @@ export class UserService {
 			where: {
 				archive: false
 			},
-			relations: ['reporteeDetails', 'reporteeDetails.reporteeUser']
+			relations: ['reporteeDetails', 'reporteeDetails.reporteeUser', 'userReportReportees', 'userReportReportees.userReportee']
 		});
 
 		return toUserListDto(dbUsers);
@@ -85,7 +88,7 @@ export class UserService {
 
 	async findAll() {
 		const dbUsers = await this.userRepo.find({
-			relations: ['reporteeDetails', 'reporteeDetails.reporteeUser']
+			relations: ['reporteeDetails', 'reporteeDetails.reporteeUser', 'userReportReportees', 'userReportReportees.userReportee']
 		});
 
 		return toUserListDto(dbUsers);
@@ -105,7 +108,6 @@ export class UserService {
 				archive: false
 			}
 		});
-
 		if (!dbUser) {
 			throw new HttpException(
 				{
@@ -115,12 +117,13 @@ export class UserService {
 			);
 		}
 
-		const [reporteeList, roles, devices] = await Promise.all([
+		const [reporteeList, roles, devices, reportReportees] = await Promise.all([
 			this.getReporteeList(dbUser.id),
 			this.getUserRole(dbUser.id),
-			this.getUserDevices(dbUser.id)
+			this.getUserDevices(dbUser.id),
+			this.getUserReportReportees(dbUser.id)
 		]);
-		const user = toUserDto(dbUser, reporteeList, roles, devices);
+		const user = toUserDto(dbUser, reporteeList, roles, devices, reportReportees);
 
 		const yearTTL = 365 * 24 * 60 * 60;
 		await this.cacheManager.set(user.userId, user, yearTTL);
@@ -204,6 +207,15 @@ export class UserService {
 				userId,
 				archive: false
 			}
+		});
+	}
+
+	async getUserReportReportees(userId: string) {
+		return this.userReportReporteesRepo.find({
+			where: {
+				managerId: userId
+			},
+			relations: ['userReportee']
 		});
 	}
 
