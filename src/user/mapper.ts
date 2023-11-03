@@ -31,7 +31,8 @@ export const toUserListDto = (users: User[]) => {
 			reportReportees: user.userReportReportees?.map((reportee) => {
 				return {
 					id: reportee.id,
-					name: reportee?.userReportee?.name
+					name: reportee?.userReportee?.name,
+					email: reportee?.userReportee?.email
 				};
 			})
 		};
@@ -80,7 +81,8 @@ export const toUserDto = (
 		reportReportees: reportReportees.map((el) => {
 			return {
 				id: el.reporteeId,
-				name: el.userReportee?.name
+				name: el.userReportee?.name,
+				email: el.userReportee?.email
 			};
 		})
 	};
