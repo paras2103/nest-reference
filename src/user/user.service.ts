@@ -243,9 +243,6 @@ export class UserService {
 			userId
 		});
 
-		const TTL = 30 * 24 * 60 * 60;
-		await this.cacheManager.set(`token:${userId}`, {accessToken, refreshToken}, TTL);
-
 		return this.userGoogleToken.save({
 			userId,
 			accessToken,
@@ -263,6 +260,14 @@ export class UserService {
 		userGoogleToken.updatedAt = new Date();
 
 		await this.userGoogleToken.save(userGoogleToken);
+	}
+
+	async getUserGoogleToken(userId: string) {
+		return this.userGoogleToken.findOne({
+			where: {
+				userId
+			}
+		});
 	}
 
 	async deleteUserGoogleToken(userId: string) {
