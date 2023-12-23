@@ -45,6 +45,13 @@ export class UserController {
 
 	@Public()
 	@UseGuards(AuthGuard('api-key'))
+	@Get('/google-token/:id')
+	getUserGoogleToken(@Param('id') id: string) {
+		return this.userService.getUserGoogleToken(id);
+	}
+
+	@Public()
+	@UseGuards(AuthGuard('api-key'))
 	@Get('/:id')
 	findOne(@Param('id') id: string) {
 		return this.userService.findOne(id);
