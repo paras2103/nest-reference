@@ -262,6 +262,14 @@ export class UserService {
 		await this.userGoogleToken.save(userGoogleToken);
 	}
 
+	async getUserGoogleToken(userId: string) {
+		return this.userGoogleToken.findOne({
+			where: {
+				userId
+			}
+		});
+	}
+
 	async deleteUserGoogleToken(userId: string) {
 		return this.userGoogleToken.delete({
 			userId
