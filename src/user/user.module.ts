@@ -1,16 +1,16 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { UserService } from './user.service';
 import { UserController } from './user.controller';
+import { UserService } from './user.service';
 
-import { User } from './entities/user.entity';
 import { Reportee } from './entities/reportee.entity';
+import { ReportReportee } from './entities/reports-reportee.entity';
 import { Role } from './entities/role.entity';
-import { UserRoleMapping } from './entities/user-role-mapping.entity';
 import { UserDevice } from './entities/user-device.entity';
 import { UserGoogleToken } from './entities/user-google-token.entity';
-import { ReportReportee } from './entities/reports-manager-reportee.entity';
+import { UserRoleMapping } from './entities/user-role-mapping.entity';
+import { User } from './entities/user.entity';
 
 import { RedisCacheModule } from '../common/module/redis-cache.module';
 

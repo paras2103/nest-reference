@@ -1,17 +1,17 @@
-import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Raw } from 'typeorm';
+import { Raw, Repository } from 'typeorm';
 
 import { CreateUserDto } from './dto/create-user.dto';
 
-import { User } from './entities/user.entity';
 import { Reportee } from './entities/reportee.entity';
+import { ReportReportee } from './entities/reports-reportee.entity';
 import { Role } from './entities/role.entity';
-import { UserRoleMapping } from './entities/user-role-mapping.entity';
 import { UserDevice } from './entities/user-device.entity';
 import { UserGoogleToken } from './entities/user-google-token.entity';
-import { ReportReportee } from './entities/reports-manager-reportee.entity';
+import { UserRoleMapping } from './entities/user-role-mapping.entity';
+import { User } from './entities/user.entity';
 
 import { toUserDto, toUserListDto } from './mapper';
 

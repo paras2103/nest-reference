@@ -1,10 +1,10 @@
-import { Column, Entity, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
 import { Reportee } from './reportee.entity';
-import { UserRoleMapping } from './user-role-mapping.entity';
+import { ReportReportee } from './reports-reportee.entity';
 import { UserDevice } from './user-device.entity';
 import { UserGoogleToken } from './user-google-token.entity';
-import { ReportReportee } from './reports-manager-reportee.entity';
+import { UserRoleMapping } from './user-role-mapping.entity';
 
 export enum SourceType {
 	WEB = 'web',
@@ -60,6 +60,9 @@ export class User {
 	@OneToMany(() => UserGoogleToken, (userGoogleToken) => userGoogleToken.user)
 	userGoogleTokens: UserGoogleToken[];
 
-	@OneToMany(() => ReportReportee, (reportReportee) => reportReportee.userManager)
+	@OneToMany(() => ReportReportee, (reportReportee) => reportReportee.userReportee)
 	userReportReportees: ReportReportee[];
+
+	@OneToMany(() => ReportReportee, (reportReportee) => reportReportee.userManager)
+	userReportManagers: ReportReportee[];
 }
