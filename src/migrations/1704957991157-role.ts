@@ -48,6 +48,11 @@ export class Role1704957991157 implements MigrationInterface {
 							name: 'updated_at',
 							type: 'timestamp',
 							default: 'now()'
+						},
+						{
+							name: 'deleted_at',
+							type: 'timestamp with time zone',
+							isNullable: true
 						}
 					]
 				}),

@@ -42,6 +42,11 @@ export class UserGoogleToken1704960884684 implements MigrationInterface {
 							type: 'timestamp with time zone',
 							isNullable: false,
 							default: 'CURRENT_TIMESTAMP'
+						},
+						{
+							name: 'deleted_at',
+							type: 'timestamp with time zone',
+							isNullable: true
 						}
 					],
 					foreignKeys: [

@@ -43,6 +43,11 @@ export class UserRoleMapping1704959844641 implements MigrationInterface {
 							type: 'boolean',
 							isNullable: false,
 							default: false
+						},
+						{
+							name: 'deleted_at',
+							type: 'timestamp with time zone',
+							isNullable: true
 						}
 					],
 					foreignKeys: [

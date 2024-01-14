@@ -14,6 +14,10 @@ export class ReportReportee {
 	createdAt: Date;
 	@Column({ type: 'timestamp with time zone', name: 'updated_at', nullable: false, default: () => 'CURRENT_TIMESTAMP' })
 	updatedAt: Date;
+
+	@Column({ type: 'timestamp with time zone', name: 'deleted_at', nullable: true })
+	deletedAt: Date;
+
 	@ManyToOne(() => User, (user) => user.userReportManagers)
 	@JoinColumn({
 		name: 'manager_id',

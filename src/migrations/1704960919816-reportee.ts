@@ -43,6 +43,11 @@ export class Reportee1704960940422 implements MigrationInterface {
 							type: 'boolean',
 							isNullable: false,
 							default: false
+						},
+						{
+							name: 'deleted_at',
+							type: 'timestamp with time zone',
+							isNullable: true
 						}
 					],
 					foreignKeys: [

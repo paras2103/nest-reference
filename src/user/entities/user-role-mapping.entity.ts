@@ -1,7 +1,7 @@
-import { Column, Entity, PrimaryGeneratedColumn, ManyToOne, JoinColumn } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
-import { User } from './user.entity';
 import { Role } from './role.entity';
+import { User } from './user.entity';
 
 @Entity('user_role_mapping')
 export class UserRoleMapping {
@@ -22,6 +22,9 @@ export class UserRoleMapping {
 
 	@Column({ type: 'boolean', nullable: false, default: false })
 	archive: boolean;
+
+	@Column({ type: 'timestamp with time zone', name: 'deleted_at', nullable: true })
+	deletedAt: Date;
 
 	@ManyToOne(() => User, (user) => user.userRoleMappings)
 	@JoinColumn({

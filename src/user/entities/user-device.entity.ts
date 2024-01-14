@@ -1,4 +1,4 @@
-import { Column, Entity, PrimaryGeneratedColumn, ManyToOne, JoinColumn } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
 import { User } from './user.entity';
 
@@ -28,6 +28,9 @@ export class UserDevice {
 
 	@Column({ type: 'timestamp with time zone', name: 'updated_at', nullable: false, default: () => 'CURRENT_TIMESTAMP' })
 	updatedAt: Date;
+
+	@Column({ type: 'timestamp with time zone', name: 'deleted_at', nullable: true })
+	deletedAt: Date;
 
 	@Column({ type: 'boolean', nullable: false, default: false })
 	archive: boolean;

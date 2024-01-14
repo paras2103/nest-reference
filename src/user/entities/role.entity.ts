@@ -1,4 +1,4 @@
-import { Column, Entity, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
 import { UserRoleMapping } from './user-role-mapping.entity';
 
@@ -24,6 +24,9 @@ export class Role {
 
 	@Column({ type: 'boolean', nullable: false, default: false })
 	archive: boolean;
+
+	@Column({ type: 'timestamp with time zone', name: 'deleted_at', nullable: true })
+	deletedAt: Date;
 
 	@OneToMany(() => UserRoleMapping, (userRoleMapping) => userRoleMapping.role)
 	userRoleMappings: UserRoleMapping[];

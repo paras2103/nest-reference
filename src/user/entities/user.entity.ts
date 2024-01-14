@@ -48,6 +48,9 @@ export class User {
 	@Column({ type: 'timestamp with time zone', name: 'updated_at', nullable: false, default: () => 'CURRENT_TIMESTAMP' })
 	updatedAt: Date;
 
+	@Column({ type: 'timestamp with time zone', name: 'deleted_at', nullable: true })
+	deletedAt: Date;
+
 	@OneToMany(() => Reportee, (reportee) => reportee.reporteeUser)
 	reporteeDetails: Reportee[];
 

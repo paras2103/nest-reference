@@ -80,6 +80,11 @@ export class Users1704956115511 implements MigrationInterface {
 							type: 'timestamp with time zone',
 							default: 'CURRENT_TIMESTAMP',
 							isNullable: false
+						},
+						{
+							name: 'deleted_at',
+							type: 'timestamp with time zone',
+							isNullable: true
 						}
 					]
 				}),
