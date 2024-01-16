@@ -94,7 +94,6 @@ export class Users1704956115511 implements MigrationInterface {
 			await queryRunner.commitTransaction();
 		} catch (err) {
 			await queryRunner.rollbackTransaction();
-			console.log(err);
 			throw err;
 		}
 	}
