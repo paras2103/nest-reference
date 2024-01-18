@@ -1,12 +1,12 @@
-import { Module } from '@nestjs/common';
 import { CacheModule } from '@nestjs/cache-manager';
-import { RedisCacheService } from '../service/redis-cache.service';
+import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as redisStore from 'cache-manager-redis-store';
+import { RedisCacheService } from '../service/redis-cache.service';
 
 @Module({
 	imports: [
-		CacheModule.register({
+		CacheModule.registerAsync({
 			inject: [ConfigService],
 			useFactory: async (configService: ConfigService) => ({
 				store: redisStore,

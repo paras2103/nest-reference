@@ -5,9 +5,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { HealthController } from './health/health.controller';
 
+import { AuthModule } from './auth/auth.module';
 import { ResponseTransformInterceptor } from './common/interceptor/response-transform.interceptor';
 import { LoggerMiddleware } from './common/middleware/logger.middleware';
-import { AuthModule } from './auth/auth.module';
 import { UserModule } from './user/user.module';
 
 import configuration from './config/configuration';
@@ -16,6 +16,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { AccessTokenGuard } from './common/gaurd/access-token.guard';
 
 import { config } from '../ormconfig';
+import { RedisCacheModule } from './common/module/redis-cache.module';
 
 @Module({
 	imports: [
@@ -27,7 +28,8 @@ import { config } from '../ormconfig';
 		}),
 		TypeOrmModule.forRoot(config),
 		AuthModule,
-		UserModule
+		UserModule,
+		RedisCacheModule
 	],
 
 	controllers: [HealthController],
