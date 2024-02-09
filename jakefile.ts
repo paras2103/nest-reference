@@ -1,9 +1,9 @@
-import dotenv from 'dotenv';
+import { config } from 'dotenv';
 import { complete, desc, task } from 'jake';
 import { Client } from 'pg';
 import { dataSource } from './ormconfig';
 
-dotenv.config();
+config();
 
 desc('Migrate data from source to destination database');
 task('migrate_data', { async: true }, async () => {
