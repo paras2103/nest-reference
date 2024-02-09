@@ -1,8 +1,8 @@
-import { User } from './entities/user.entity';
 import { Reportee } from './entities/reportee.entity';
-import { UserRoleMapping } from './entities/user-role-mapping.entity';
+import { ReportReportee } from './entities/reports-reportee.entity';
 import { UserDevice } from './entities/user-device.entity';
-import { ReportReportee } from './entities/reports-manager-reportee.entity';
+import { UserRoleMapping } from './entities/user-role-mapping.entity';
+import { User } from './entities/user.entity';
 
 export const toUserListDto = (users: User[]) => {
 	return users.map((user) => {
