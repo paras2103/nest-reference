@@ -24,7 +24,7 @@ task('migrate_data', { async: true }, async () => {
 		await sourceClient.connect();
 
 		await dataSource.transaction(async (manager) => {
-			const tables = ['users', 'roles', 'user_role_mapping', 'user_google_token', 'user_device'];
+			const tables = ['users', 'roles', 'user_role_mapping', 'user_google_token', 'user_device', 'reportee', 'report_reportee'];
 
 			for (const tableName of tables) {
 				const query = `SELECT * FROM ${tableName}`;
