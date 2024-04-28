@@ -2,7 +2,6 @@ import { DataSource } from 'typeorm';
 import * as path from 'path';
 import * as fs from 'fs';
 import { config } from 'dotenv';
-// import { Role } from 'src/user/entities/role.entity';
 
 config();
 
@@ -21,11 +20,6 @@ const CreateDataSource = new DataSource({
 (async () => {
 	const db = await CreateDataSource.initialize();
 	console.log('--- Db connection established! ---\n');
-
-	// db.query(`select 1`);
-	// const usersRolesRepository = db.manager.getRepository('roles');
-	// const data = await usersRolesRepository.find();
-	// console.log('Repo Data', data);
 
 	const seedersDirectory = path.resolve('src/seeders');
 	const files = fs.readdirSync(seedersDirectory);
