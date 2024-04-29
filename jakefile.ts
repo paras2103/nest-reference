@@ -2,7 +2,7 @@ import { config } from 'dotenv';
 import { complete, desc, task } from 'jake';
 import { Client } from 'pg';
 import { dataSource } from './ormconfig';
-import { UserRoleMapping } from 'src/user/entities/user-role-mapping.entity';
+import { UserRoleMapping } from './src/user/entities/user-role-mapping.entity';
 import * as uuid from 'uuid';
 
 config();
@@ -67,42 +67,35 @@ task('migrate_data', { async: true }, async () => {
 desc('Mapping users to IM and analyst roles');
 task('mapping_users_to_im_and_analyst_roles', { async: true }, async () => {
 	await config();
-	const sourceConfig = {
-		user: process.env.DB_USERNAME,
-		host: process.env.DB_HOST,
-		database: process.env.DB_DATABASE,
-		password: process.env.DB_PASSWORD,
-		port: 5432,
-		entities: ['src/**/entities/*.entity{.ts,.js}']
-	};
 
-	const sourceClient = new Client(sourceConfig);
-
-	await sourceClient.connect();
-	await dataSource.initialize();
+	const db = await dataSource.initialize();
 	try {
-		await dataSource.transaction(async (manager) => {
-			const imEmails = ['pagarwal@accel.com', 'rohit@gkmit.co', 'paras@gkmit.co', 'rishikesh@gkmit.co'];
+		await db.transaction(async (manager) => {
+			const imEmails = [
+				'mshah@accel.com',
+				'rananth@accel.com',
+				'pagarwal@accel.com',
+				'rparekh@accel.com',
+				'subrata@accel.com',
+				'prashanth@accel.com',
+				'mahendran@accel.com',
+				'dinesh@accel.com',
+				'abhinav@accel.com',
+				'prayank@accel.com',
+				'barath@accel.com',
+				'shekhar@accel.com',
+				'anand@accel.com'
+			];
 
-			//const query = `select u.id from users u where u.email not in ('pagarwal@accel.com', 'rohit@gkmit.co', 'paras@gkmit.co', 'rishikesh@gkmit.co')`;
 			const query = `select * from users u`;
-			const k = await sourceClient.query(query);
-			// console.log(data);
-			const data = k.rows;
-			const IMdata = data.filter((item) => imEmails.includes(item.email)).map((k) => k.id);
-			console.log('IMAP DATA', IMdata);
-			const analystData = data.filter((item) => !imEmails.includes(item.email)).map((l) => l.id);
-			// console.log('IM data', IMdata);
+			const userData = await db.manager.query(query);
 
-			// console.log('Analyst Data', analystData);
+			const IMdata = userData.filter((item) => imEmails.includes(item.email)).map((k) => k.id);
+
+			const analystData = userData.filter((item) => !imEmails.includes(item.email)).map((l) => l.id);
 
 			const roleQuery = `select r.id,r.role_key from roles r where role_code in ('1004','1005')`;
-			const m = await sourceClient.query(roleQuery);
-			const rolesId = m.rows;
-			console.log('Roles Id ', rolesId);
-
-			const masterId = rolesId.find((role) => role.role_key === 'MASTER').id;
-			// console.log('Master Id', masterId);
+			const rolesData = await db.manager.query(roleQuery);
 
 			function formatDate(date) {
 				const year = date.getFullYear();
@@ -117,42 +110,51 @@ task('mapping_users_to_im_and_analyst_roles', { async: true }, async () => {
 				const timezoneOffsetHours = Math.floor(timezoneOffset / 60);
 				const timezoneOffsetMinutes = Math.abs(timezoneOffset % 60);
 
-				const formattedDate = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}.${milliseconds} ${
+				const formattedDate = `${year}-${month}-${day}T${hours}:${minutes}:${seconds}.${milliseconds}${
 					timezoneOffsetHours < 0 ? '-' : '+'
-				}${String(Math.abs(timezoneOffsetHours)).padStart(2, '0')}${String(timezoneOffsetMinutes).padStart(2, '0')}`;
+				}${String(Math.abs(timezoneOffsetHours)).padStart(2, '0')}:${String(timezoneOffsetMinutes).padStart(2, '0')}`;
 
 				return formattedDate;
 			}
 
-			const imInsertDatas = IMdata.map((im) => {
+			const imId = rolesData.find((role) => role.role_key === 'JARVIS_IM');
+
+			const formatedIMdata = IMdata.map((im) => {
 				return {
 					id: uuid.v4(),
-					user_id: im,
-					role_id: masterId,
-					created_at: formatDate(new Date()),
-					updated_at: formatDate(new Date())
+					userId: im,
+					roleId: imId.id,
+					archive: false,
+					createdAt: `${formatDate(new Date())}`,
+					updatedAt: `${formatDate(new Date())}`
 				};
 			});
 
-			imInsertDatas.map(async (imData) => {
-				const saveData = await manager.save(UserRoleMapping, {});
-				if (imData) {
-					const { user_id, role_id } = imData;
-				}
+			const usersRolesRepository = db.manager.getRepository('user_role_mapping');
+
+			for (const ims of formatedIMdata) {
+				const createdImData = await usersRolesRepository.create(ims);
+				await usersRolesRepository.save(createdImData);
+			}
+
+			const analystId = rolesData.find((role) => role.role_key === 'JARVIS_ANALYST');
+
+			const formatedAnanlystData = analystData.map((analystData) => {
+				return {
+					id: uuid.v4(),
+					userId: analystData,
+					roleId: analystId.id,
+					archive: false,
+					createdAt: `${formatDate(new Date())}`,
+					updatedAt: `${formatDate(new Date())}`
+				};
 			});
 
-			// for (const imData of imInsertDatas) {
-			// 	const userRoleMapping = new UserRoleMapping();
-			// 	userRoleMapping.roleId = imData.role_id;
-			// 	userRoleMapping.userId = imData.user_id;
-			// 	manager.save(UserRoleMapping, userRoleMapping);
-			// 	// const query = `INSERT INTO user_role_mapping (id,user_id,role_id,created_at,updated_at,archive,deleted_at) VALUES ('${imData.id}','${imData.user_id}','${imData.role_id}','${imData.created_at}','${imData.updated_at}',false,null)`;
+			for (const data of formatedAnanlystData) {
+				const creeateSlaveData = await usersRolesRepository.create(data);
+				await usersRolesRepository.save(creeateSlaveData);
+			}
 
-			// 	// const data = await manager.query(query);
-			// }
-
-			await sourceClient.end();
-			await dataSource.destroy();
 			complete();
 		});
 	} catch (error) {
