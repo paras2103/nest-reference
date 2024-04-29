@@ -12,9 +12,7 @@ const CreateDataSource = new DataSource({
 	username: process.env.DB_USERNAME,
 	password: process.env.DB_PASSWORD,
 	database: process.env.DB_DATABASE,
-	// entities: ['src/user/entities/*.entity.ts']
 	entities: ['src/**/entities/*.entity{.ts,.js}']
-	// entities: [Role]
 });
 
 (async () => {
@@ -26,11 +24,9 @@ const CreateDataSource = new DataSource({
 
 	for (const file of files) {
 		const fullPath = `${seedersDirectory}/${file}`;
-		console.log('Full Path', fullPath);
 
 		if (fs.existsSync(fullPath) && fullPath.endsWith('.seeder.ts')) {
 			const module = await import(fullPath);
-			console.log('Module Path', module);
 
 			for (const key in module) {
 				const seeder = module[key];
