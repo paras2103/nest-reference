@@ -84,7 +84,11 @@ task('mapping_users_to_im_and_analyst_roles', { async: true }, async () => {
 				'prayank@accel.com',
 				'barath@accel.com',
 				'shekhar@accel.com',
-				'anand@accel.com'
+				'anand@accel.com',
+				'dev@gkmit.co',
+				'rishikesh@gkmit.co',
+				'paras@gkmit.co',
+				'rohit@gkmit.co'
 			];
 
 			const query = `select * from users u`;
@@ -132,10 +136,7 @@ task('mapping_users_to_im_and_analyst_roles', { async: true }, async () => {
 
 			const usersRolesRepository = db.manager.getRepository('user_role_mapping');
 
-			for (const ims of formatedIMdata) {
-				const createdImData = await usersRolesRepository.create(ims);
-				await usersRolesRepository.save(createdImData);
-			}
+			await usersRolesRepository.save(formatedIMdata.map((im) => usersRolesRepository.create(im)));
 
 			const analystId = rolesData.find((role) => role.role_key === 'JARVIS_ANALYST');
 
@@ -150,10 +151,7 @@ task('mapping_users_to_im_and_analyst_roles', { async: true }, async () => {
 				};
 			});
 
-			for (const data of formatedAnanlystData) {
-				const creeateSlaveData = await usersRolesRepository.create(data);
-				await usersRolesRepository.save(creeateSlaveData);
-			}
+			await usersRolesRepository.save(formatedAnanlystData.map((analyst) => usersRolesRepository.create(analyst)));
 
 			complete();
 		});

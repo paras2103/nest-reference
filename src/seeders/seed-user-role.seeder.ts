@@ -2,13 +2,13 @@ let roles = [
 	{
 		roleKey: 'JARVIS_IM',
 		roleCode: 1004,
-		roleTitle: 'Feedback_Provider',
+		roleTitle: 'Jarvis Im',
 		archive: false
 	},
 	{
 		roleKey: 'JARVIS_ANALYST',
 		roleCode: 1005,
-		roleTitle: 'Feedback_Consumer',
+		roleTitle: 'Jarvis Analyst',
 		archive: false
 	}
 ];
@@ -23,10 +23,7 @@ const seeder = async (db) => {
 		);
 	}
 
-	for (const role of roles) {
-		const createdRoles = rolesRepository.create(role);
-		await rolesRepository.save(createdRoles);
-	}
+	await rolesRepository.save(roles.map((role) => rolesRepository.create(role)));
 };
 
 export { seeder };
