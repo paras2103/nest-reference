@@ -2,6 +2,8 @@ import { config } from 'dotenv';
 import { complete, desc, task } from 'jake';
 import { Client } from 'pg';
 import { dataSource } from './ormconfig';
+import { UserRoleMapping } from './src/user/entities/user-role-mapping.entity';
+import * as uuid from 'uuid';
 
 config();
 
@@ -17,12 +19,10 @@ task('migrate_data', { async: true }, async () => {
 	};
 
 	const sourceClient = new Client(sourceConfig);
-
-	await dataSource.initialize();
+	await sourceClient.connect();
 
 	try {
-		await sourceClient.connect();
-
+		await dataSource.initialize();
 		await dataSource.transaction(async (manager) => {
 			const tables = ['users', 'roles', 'user_role_mapping', 'user_google_token', 'user_device', 'reportee', 'report_reportee'];
 
@@ -61,5 +61,101 @@ task('migrate_data', { async: true }, async () => {
 		console.error(`Error migrating data: ${error.message}`);
 		console.log('Rolling back transaction.');
 		await dataSource.query('ROLLBACK');
+	}
+});
+
+desc('Mapping users to IM and analyst roles');
+task('mapping_users_to_im_and_analyst_roles', { async: true }, async () => {
+	await config();
+
+	const db = await dataSource.initialize();
+	try {
+		await db.transaction(async (manager) => {
+			const imEmails = [
+				'mshah@accel.com',
+				'rananth@accel.com',
+				'pagarwal@accel.com',
+				'rparekh@accel.com',
+				'subrata@accel.com',
+				'prashanth@accel.com',
+				'mahendran@accel.com',
+				'dinesh@accel.com',
+				'abhinav@accel.com',
+				'prayank@accel.com',
+				'barath@accel.com',
+				'shekhar@accel.com',
+				'anand@accel.com',
+				'dev@gkmit.co',
+				'rishikesh@gkmit.co',
+				'paras@gkmit.co',
+				'rohit@gkmit.co'
+			];
+
+			const query = `select * from users u`;
+			const userData = await db.manager.query(query);
+
+			const IMdata = userData.filter((item) => imEmails.includes(item.email)).map((k) => k.id);
+
+			const analystData = userData.filter((item) => !imEmails.includes(item.email)).map((l) => l.id);
+
+			const roleQuery = `select r.id,r.role_key from roles r where role_code in ('1004','1005')`;
+			const rolesData = await db.manager.query(roleQuery);
+
+			function formatDate(date) {
+				const year = date.getFullYear();
+				const month = String(date.getMonth() + 1).padStart(2, '0');
+				const day = String(date.getDate()).padStart(2, '0');
+				const hours = String(date.getHours()).padStart(2, '0');
+				const minutes = String(date.getMinutes()).padStart(2, '0');
+				const seconds = String(date.getSeconds()).padStart(2, '0');
+				const milliseconds = String(date.getMilliseconds()).padStart(3, '0');
+
+				const timezoneOffset = -date.getTimezoneOffset();
+				const timezoneOffsetHours = Math.floor(timezoneOffset / 60);
+				const timezoneOffsetMinutes = Math.abs(timezoneOffset % 60);
+
+				const formattedDate = `${year}-${month}-${day}T${hours}:${minutes}:${seconds}.${milliseconds}${
+					timezoneOffsetHours < 0 ? '-' : '+'
+				}${String(Math.abs(timezoneOffsetHours)).padStart(2, '0')}:${String(timezoneOffsetMinutes).padStart(2, '0')}`;
+
+				return formattedDate;
+			}
+
+			const imId = rolesData.find((role) => role.role_key === 'JARVIS_IM');
+
+			const formatedIMdata = IMdata.map((im) => {
+				return {
+					id: uuid.v4(),
+					userId: im,
+					roleId: imId.id,
+					archive: false,
+					createdAt: `${formatDate(new Date())}`,
+					updatedAt: `${formatDate(new Date())}`
+				};
+			});
+
+			const usersRolesRepository = db.manager.getRepository('user_role_mapping');
+
+			await usersRolesRepository.save(formatedIMdata.map((im) => usersRolesRepository.create(im)));
+
+			const analystId = rolesData.find((role) => role.role_key === 'JARVIS_ANALYST');
+
+			const formatedAnanlystData = analystData.map((analystData) => {
+				return {
+					id: uuid.v4(),
+					userId: analystData,
+					roleId: analystId.id,
+					archive: false,
+					createdAt: `${formatDate(new Date())}`,
+					updatedAt: `${formatDate(new Date())}`
+				};
+			});
+
+			await usersRolesRepository.save(formatedAnanlystData.map((analyst) => usersRolesRepository.create(analyst)));
+
+			complete();
+		});
+	} catch (error) {
+		console.log(error);
 	}
 });
