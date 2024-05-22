@@ -5,6 +5,7 @@ import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 
 import { Public } from '../common/decorators';
+import { FindUserListDto } from './dto/find-user-list.dto';
 
 @Controller('user')
 export class UserController {
@@ -18,8 +19,8 @@ export class UserController {
 	@Public()
 	@UseGuards(AuthGuard('api-key'))
 	@Get('/list')
-	find() {
-		return this.userService.find();
+	find(@Query() query: FindUserListDto) {
+		return this.userService.find(query);
 	}
 
 	@Public()
