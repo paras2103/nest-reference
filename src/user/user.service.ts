@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
-import { Raw, Repository } from 'typeorm';
+import { Raw, Repository, In } from 'typeorm';
 
 import { CreateUserDto } from './dto/create-user.dto';
 
@@ -16,6 +16,7 @@ import { User } from './entities/user.entity';
 import { toUserDto, toUserListDto } from './mapper';
 
 import { RedisCacheService } from '../common/service/redis-cache.service';
+import { FindUserListDto } from './dto/find-user-list.dto';
 
 @Injectable()
 export class UserService {
@@ -75,12 +76,24 @@ export class UserService {
 		};
 	}
 
-	async find() {
+	async find(query: FindUserListDto) {
+		const relations = ['reporteeDetails', 'reporteeDetails.reporteeUser', 'userReportReportees', 'userReportReportees.userReportee'];
+		const whereQuery = query.roles
+			? {
+					archive: false,
+					userRoleMappings: {
+						role: { roleKey: In(query.roles) }
+					}
+			  }
+			: { archive: false };
+
+		if (query.roles) {
+			relations.push('userRoleMappings.role');
+		}
+
 		const dbUsers = await this.userRepo.find({
-			where: {
-				archive: false
-			},
-			relations: ['reporteeDetails', 'reporteeDetails.reporteeUser', 'userReportReportees', 'userReportReportees.userReportee']
+			where: whereQuery,
+			relations
 		});
 
 		return toUserListDto(dbUsers);
