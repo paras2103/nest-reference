@@ -34,7 +34,13 @@ export const toUserListDto = (users: User[]) => {
 					name: reportee?.userReportee?.name,
 					email: reportee?.userReportee?.email
 				};
-			})
+			}),
+			roles: user.userRoleMappings?.map((userRole) => ({
+				id: userRole.role.id,
+				key: userRole.role.roleKey,
+				code: userRole.role.roleCode,
+				title: userRole.role.roleTitle
+			}))
 		};
 	});
 };
