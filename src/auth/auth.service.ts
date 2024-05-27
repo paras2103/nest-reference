@@ -17,7 +17,7 @@ import { GoogleRefreshTokenDto } from './dto/google-refresh-token.dto';
 
 import { DeviceType } from '../user/entities/user-device.entity';
 import { SalesforceCodeLoginDto } from './dto/salesforce-code-login.dto';
-import { firstValueFrom } from 'rxjs';
+import { SalesforceHelper } from 'src/helpers/salesforce.helper';
 
 @Injectable()
 export class AuthService {
@@ -26,51 +26,11 @@ export class AuthService {
 		private jwtService: JwtService,
 		private readonly userService: UserService,
 		private readonly cacheManager: RedisCacheService,
-		private readonly httpService: HttpService
+		private readonly salesforceHelper: SalesforceHelper
 	) {}
 
 	private parseJwt(token: string) {
 		return JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
-	}
-
-	private async getSalesforceToken(code: string, codeVerifier: string): Promise<any> {
-		const salesforceClientId = this.configService.get<string>('salesforce.clientId');
-		const salesforceClientSecret = this.configService.get<string>('salesforce.clientSecret');
-		const salesforceCallbackUrl = this.configService.get<string>('salesforce.callbackUrl');
-		const salesforceAuthTokenUrl = this.configService.get<string>('salesforce.authTokenUrl');
-
-		const response = await firstValueFrom(
-			this.httpService.post(
-				`${salesforceAuthTokenUrl}/token`,
-				new URLSearchParams({
-					grant_type: 'authorization_code',
-					code,
-					code_verifier: codeVerifier,
-					client_id: salesforceClientId,
-					client_secret: salesforceClientSecret,
-					redirect_uri: salesforceCallbackUrl
-				}).toString(),
-				{
-					headers: {
-						'Content-Type': 'application/x-www-form-urlencoded'
-					}
-				}
-			)
-		);
-
-		return response.data;
-	}
-
-	private async getSalesforceUserInfo(accessToken: string): Promise<any> {
-		const salesforceAuthTokenUrl = this.configService.get<string>('salesforce.authTokenUrl');
-
-		const headers = {
-			Authorization: `Bearer ${accessToken}`
-		};
-
-		const response = await firstValueFrom(this.httpService.get(`${salesforceAuthTokenUrl}/userinfo`, { headers }));
-
-		return response.data;
 	}
 
 	async googleAuthRedirect(user: any) {
@@ -224,10 +184,10 @@ export class AuthService {
 	async salesforceCodeLogin(salesforceCodeLoginDto: SalesforceCodeLoginDto): Promise<any> {
 		const { code, deviceToken, deviceType, codeVerifier } = salesforceCodeLoginDto;
 
-		const tokenData = await this.getSalesforceToken(code, codeVerifier);
+		const tokenData = await this.salesforceHelper.getSalesforceToken(code, codeVerifier);
 		const { access_token, refresh_token } = tokenData;
 
-		const userInfo = await this.getSalesforceUserInfo(access_token);
+		const userInfo = await this.salesforceHelper.getSalesforceUserInfo(access_token);
 		const { email } = userInfo;
 		const userByEmail = await this.userService.findOneByEmail(email, false);
 
