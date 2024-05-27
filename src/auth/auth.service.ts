@@ -228,8 +228,6 @@ export class AuthService {
 		const { access_token, refresh_token } = tokenData;
 
 		const userInfo = await this.getSalesforceUserInfo(access_token);
-		// TODO: google user group validation check
-		// provisioning API
 		const { email } = userInfo;
 		const userByEmail = await this.userService.findOneByEmail(email, false);
 
