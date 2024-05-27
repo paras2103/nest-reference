@@ -215,7 +215,7 @@ export class AuthService {
 
 		return {
 			tokens: userTokens,
-			salesForceToken: tokenData,
+			salesforceToken: tokenData,
 			user
 		};
 	}
