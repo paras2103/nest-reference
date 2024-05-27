@@ -1,4 +1,5 @@
-import { Injectable, UnauthorizedException, HttpException, HttpStatus } from '@nestjs/common';
+import { Injectable, UnauthorizedException, HttpException } from '@nestjs/common';
+import { HttpService } from '@nestjs/axios';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 
@@ -15,6 +16,8 @@ import { GoogleCodeLoginDto } from './dto/google-code-login.dto';
 import { GoogleRefreshTokenDto } from './dto/google-refresh-token.dto';
 
 import { DeviceType } from '../user/entities/user-device.entity';
+import { SalesforceCodeLoginDto } from './dto/salesforce-code-login.dto';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable()
 export class AuthService {
@@ -22,11 +25,52 @@ export class AuthService {
 		private configService: ConfigService,
 		private jwtService: JwtService,
 		private readonly userService: UserService,
-		private readonly cacheManager: RedisCacheService
+		private readonly cacheManager: RedisCacheService,
+		private readonly httpService: HttpService
 	) {}
 
 	private parseJwt(token: string) {
 		return JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
+	}
+
+	private async getSalesforceToken(code: string, codeVerifier: string): Promise<any> {
+		const salesforceClientId = this.configService.get<string>('salesforce.clientId');
+		const salesforceClientSecret = this.configService.get<string>('salesforce.clientSecret');
+		const salesforceCallbackUrl = this.configService.get<string>('salesforce.callbackUrl');
+		const salesforceAuthTokenUrl = this.configService.get<string>('salesforce.authTokenUrl');
+
+		const response = await firstValueFrom(
+			this.httpService.post(
+				`${salesforceAuthTokenUrl}/token`,
+				new URLSearchParams({
+					grant_type: 'authorization_code',
+					code,
+					code_verifier: codeVerifier,
+					client_id: salesforceClientId,
+					client_secret: salesforceClientSecret,
+					redirect_uri: salesforceCallbackUrl
+				}).toString(),
+				{
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded'
+					}
+				}
+			)
+		);
+
+		return response.data;
+	}
+
+	private async getSalesforceUserInfo(accessToken: string): Promise<any> {
+		const salesforceAuthTokenUrl = this.configService.get<string>('salesforce.authTokenUrl');
+
+		const headers = {
+			Authorization: `Bearer ${accessToken}`
+		};
+
+		const response = await firstValueFrom(this.httpService.get(`${salesforceAuthTokenUrl}/userinfo`, { headers }));
+
+		return response.data;
 	}
 
 	async googleAuthRedirect(user: any) {
@@ -173,6 +217,48 @@ export class AuthService {
 		return {
 			tokens: userTokens,
 			googleTokens: tokens,
+			user
+		};
+	}
+
+	async salesforceCodeLogin(salesforceCodeLoginDto: SalesforceCodeLoginDto): Promise<any> {
+		const { code, deviceToken, deviceType, codeVerifier } = salesforceCodeLoginDto;
+
+		const tokenData = await this.getSalesforceToken(code, codeVerifier);
+		const { access_token, refresh_token } = tokenData;
+
+		const userInfo = await this.getSalesforceUserInfo(access_token);
+		// TODO: google user group validation check
+		// provisioning API
+		const { email } = userInfo;
+		const userByEmail = await this.userService.findOneByEmail(email, false);
+
+		if (!userByEmail) {
+			throw new UnauthorizedException();
+		}
+
+		const userDevice = await this.userService.findOrCreateUserDevice(userByEmail.userId, deviceToken, deviceType);
+		await this.userService.saveUserGoogleToken(userByEmail.userId, access_token, refresh_token);
+
+		const user = await this.userService.findOne(userByEmail.userId, false);
+
+		const payload = {
+			sub: user.userId,
+			deviceId: userDevice.id,
+			email: user.email,
+			name: user.name,
+			roleCodes: user.roleCodes
+		};
+
+		const userTokens = await this.getTokens(payload);
+
+		const TTL = 30 * 24 * 60 * 60;
+
+		await this.cacheManager.set(userTokens.refresh_token, payload, TTL);
+
+		return {
+			tokens: userTokens,
+			salesForceToken: tokenData,
 			user
 		};
 	}
