@@ -1,5 +1,4 @@
-import { Injectable, UnauthorizedException, HttpException } from '@nestjs/common';
-import { HttpService } from '@nestjs/axios';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 
