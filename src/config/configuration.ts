@@ -35,5 +35,11 @@ export default () => ({
 		iosClientId: process.env.IOS_GOOGLE_CLIENT_ID,
 		clientSecret: process.env.GOOGLE_SECRET,
 		callbackUrl: process.env.GOOGLE_CALLBACK_URL
+	},
+	salesforce: {
+		clientId: process.env.SALESFORCE_CLIENT_ID,
+		clientSecret: process.env.SALESFORCE_CLIENT_SECRET,
+		callbackUrl: process.env.SALESFORCE_CALLBACK_URL,
+		authTokenUrl: process.env.SALESFORCE_AUTH_TOKEN_URL
 	}
 });
