@@ -159,3 +159,69 @@ task('mapping_users_to_im_and_analyst_roles', { async: true }, async () => {
 		console.log(error);
 	}
 });
+
+desc('Mapping_user_hierarchy');
+task('mapping_user_hierarchy', { async: true }, async () => {
+	await config();
+
+	const db = await dataSource.initialize();
+	try {
+		const query = `select * from users u`;
+		const users = await db.manager.query(query);
+		const hierarchyEmails = [
+			'abhinav@accel.com',
+			'mahendran@accel.com',
+			'prashanth@accel.com',
+			'prayank@accel.com',
+			'shekhar@accel.com',
+			'subrata@accel.com',
+			'anand@accel.com',
+			'pagarwal@accel.com',
+			'rananth@accel.com',
+			'rgarg@accel.com',
+			'aprasad@accel.com',
+			'ssingh@accel.com',
+			'rgupta@accel.com',
+			'rrebala@accel.com',
+			'vananthakrishnan@accel.com',
+			'rganapathy@accel.com',
+			'ywadhwa@accel.com',
+			'pgoenka@accel.com',
+			'ssharma@accel.com',
+			'tjagani@accel.com',
+			'skhatri@accel.com',
+			'asaxena@accel.com'
+		];
+
+		for (let i = 1; i <= hierarchyEmails.length; i++) {
+			const email = hierarchyEmails[i - 1];
+			const user = users.find((u) => u.email === email);
+			if (user) {
+				const updateQuery = `UPDATE users SET hierarchy = $1 WHERE email = $2`;
+				await db.manager.query(updateQuery, [i, email]);
+			} else {
+				console.log(`User with email ${email} not found`);
+			}
+		}
+	} catch (error) {
+		console.log(error);
+	} finally {
+		await db.destroy();
+	}
+});
+
+desc('Remove_hierarchy');
+task('remove_hierarchy', { async: true }, async () => {
+	await config();
+	const db = await dataSource.initialize();
+	try {
+		const hierarchyColumn = 'hierarchy';
+		await db
+			.createQueryBuilder()
+			.update('users')
+			.set({ [hierarchyColumn]: null })
+			.execute();
+	} catch (e) {
+		console.log(e);
+	}
+});

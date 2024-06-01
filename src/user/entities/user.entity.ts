@@ -51,6 +51,9 @@ export class User {
 	@Column({ type: 'timestamp with time zone', name: 'deleted_at', nullable: true })
 	deletedAt: Date;
 
+	@Column({ type: 'int', nullable: true })
+	hierarchy: number;
+
 	// Relations
 	@OneToMany(() => Reportee, (reportee) => reportee.reporteeUser)
 	reporteeDetails: Reportee[];
