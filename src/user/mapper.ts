@@ -40,7 +40,8 @@ export const toUserListDto = (users: User[]) => {
 				key: userRole.role.roleKey,
 				code: userRole.role.roleCode,
 				title: userRole.role.roleTitle
-			}))
+			})),
+			hierarchy: user.hierarchy
 		};
 	});
 };
