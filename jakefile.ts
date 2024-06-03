@@ -223,11 +223,10 @@ task('remove_hierarchy', { async: true }, async () => {
 	await config();
 	const db = await dataSource.initialize();
 	try {
-		const hierarchyColumn = 'hierarchy';
 		await db
 			.createQueryBuilder()
 			.update('users')
-			.set({ [hierarchyColumn]: 0 })
+			.set({ ['hierarchy']: 0 })
 			.execute();
 	} catch (e) {
 		console.log(e);
