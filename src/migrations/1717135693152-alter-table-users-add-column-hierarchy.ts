@@ -10,7 +10,8 @@ export class Hierarchy1704956115512 implements MigrationInterface {
 				new TableColumn({
 					name: 'hierarchy',
 					type: 'int',
-					isNullable: true
+					isNullable: false,
+					default: 0
 				})
 			);
 
