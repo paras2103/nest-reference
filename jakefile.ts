@@ -169,7 +169,7 @@ task('mapping_user_hierarchy', { async: true }, async () => {
 		const query = `select * from users u`;
 		const users = await db.manager.query(query);
 		const hierarchyEmails = {
-			imHeirarchy: [
+			imHierarchy: [
 				'subrata@accel.com',
 				'mahendran@accel.com',
 				'prashanth@accel.com',
