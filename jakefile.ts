@@ -169,7 +169,7 @@ task('mapping_user_hierarchy', { async: true }, async () => {
 		const query = `select * from users u`;
 		const users = await db.manager.query(query);
 		const hierarchyEmails = {
-			partnersHierarchy: [
+			imHierarchy: [
 				'subrata@accel.com',
 				'mahendran@accel.com',
 				'prashanth@accel.com',
@@ -178,12 +178,15 @@ task('mapping_user_hierarchy', { async: true }, async () => {
 				'dinesh@accel.com',
 				'prayank@accel.com',
 				'barath@accel.com',
-				'abhinav@accel.com'
+				'abhinav@accel.com',
+				'rparekh@accel.com',
+				'pagarwal@accel.com',
+				'rananth@accel.com',
+				'mshah@accel.com',
+				'rgarg@accel.com',
+				'ssingh@accel.com',
+				'aprasad@accel.com'
 			],
-			piHierarchy: ['rparekh@accel.com', 'pagarwal@accel.com'],
-			vpHierarchy: ['rananth@accel.com', 'mshah@accel.com', 'rgarg@accel.com'],
-			srAssociateHierarchy: ['ssingh@accel.com', 'aprasad@accel.com'],
-			cofsHierarchy: ['vananthakrishnan@accel.com', 'rrebala@accel.com', 'rgupta@accel.com'],
 			analystHierarchy: [
 				'arai@accel.com',
 				'rganapathy@accel.com',
@@ -195,7 +198,10 @@ task('mapping_user_hierarchy', { async: true }, async () => {
 				'pgoenka@accel.com',
 				'ywadhwa@accel.com',
 				'cjain@accel.com',
-				'emalhotra@accel.com'
+				'emalhotra@accel.com',
+				'vananthakrishnan@accel.com',
+				'rrebala@accel.com',
+				'rgupta@accel.com'
 			]
 		};
 
