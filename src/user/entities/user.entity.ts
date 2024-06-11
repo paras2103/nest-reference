@@ -1,4 +1,5 @@
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { UsersPreferences } from './users-preferences.entity';
+import { Column, Entity, ManyToMany, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
 import { Reportee } from './reportee.entity';
 import { ReportReportee } from './reports-reportee.entity';
@@ -78,4 +79,7 @@ export class User {
 
 	@OneToMany(() => ReportReportee, (reportReportee) => reportReportee.userManager)
 	userReportManagers: ReportReportee[];
+
+	@OneToMany(() => UsersPreferences, (userPreference) => userPreference.user)
+	usersPreferences: UsersPreferences[];
 }

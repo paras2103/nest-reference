@@ -59,7 +59,7 @@ export class UserPreferenceMapping1718088260490 implements MigrationInterface {
 			await queryRunner.createIndex(
 				'users_preferences',
 				new TableIndex({
-					name: 'IDX_USER_ID',
+					name: 'IDX_USERS_USER_ID',
 					columnNames: ['user_id']
 				})
 			);
@@ -73,7 +73,7 @@ export class UserPreferenceMapping1718088260490 implements MigrationInterface {
 	public async down(queryRunner: QueryRunner): Promise<void> {
 		await queryRunner.startTransaction();
 		try {
-			await queryRunner.dropTable('user_team_mapping');
+			await queryRunner.dropTable('users_preferences');
 
 			await queryRunner.commitTransaction();
 		} catch (err) {

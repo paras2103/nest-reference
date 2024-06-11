@@ -4,6 +4,7 @@ import { ReportReportee } from './entities/reports-reportee.entity';
 import { UserDevice } from './entities/user-device.entity';
 import { UserRoleMapping } from './entities/user-role-mapping.entity';
 import { User } from './entities/user.entity';
+import { UsersPreferences } from './entities/users-preferences.entity';
 
 export const toUserListDto = (users: User[]) => {
 	return users.map((user) => {
@@ -42,7 +43,8 @@ export const toUserListDto = (users: User[]) => {
 				code: userRole.role.roleCode,
 				title: userRole.role.roleTitle
 			})),
-			hierarchy: user.hierarchy
+			hierarchy: user.hierarchy,
+			usersPreferences: user.usersPreferences
 		};
 	});
 };
@@ -52,7 +54,8 @@ export const toUserDto = (
 	reportees: Reportee[],
 	userRoleMapping: UserRoleMapping[],
 	userDevices: UserDevice[],
-	reportReportees: ReportReportee[]
+	reportReportees: ReportReportee[],
+	preferences: UsersPreferences[]
 ) => {
 	const userDetails = {
 		userId: user.id,
@@ -91,6 +94,15 @@ export const toUserDto = (
 				id: el.reporteeId,
 				name: el.userReportee?.name,
 				email: el.userReportee?.email
+			};
+		}),
+		usersPreferences: preferences.map((el) => {
+			return {
+				id: el.userId,
+				name: el.preference?.name,
+				preferenceKey: el.preference?.key,
+				description: el.preference?.description,
+				value: el.preferenceValue
 			};
 		})
 	};

@@ -1,5 +1,6 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-import { Preferences } from './preference.entity';
+import { Column, Entity, Index, JoinColumn, ManyToMany, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { User } from './user.entity';
+import { Preference } from './preference.entity';
 
 @Entity('users_preferences')
 export class UsersPreferences {
@@ -11,10 +12,11 @@ export class UsersPreferences {
 	userId: string;
 
 	@Column({ type: 'varchar', name: 'preference_key', nullable: false })
-	preference_key: string;
+	preferenceKey: string;
 
 	@Column({ type: 'text', name: 'preference_value', nullable: false })
-	preference_value: string;
+	preferenceValue: string;
+
 	@Column({ type: 'timestamp with time zone', name: 'created_at', nullable: false, default: () => 'CURRENT_TIMESTAMP' })
 	createdAt: Date;
 
@@ -25,9 +27,16 @@ export class UsersPreferences {
 	deletedAt: Date;
 
 	// Relations
-	@ManyToOne(() => Preferences, (role) => role.usersPreferences)
+	@ManyToOne(() => Preference, (preference) => preference.key)
 	@JoinColumn({
-		name: 'preference_key'
+		name: 'preference_key',
+		referencedColumnName: 'key'
 	})
-	preferences: Preferences;
+	preference: Preference;
+
+	@ManyToOne(() => User, (user) => user.id)
+	@JoinColumn({
+		name: 'user_id'
+	})
+	user: User;
 }
