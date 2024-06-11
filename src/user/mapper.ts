@@ -72,6 +72,8 @@ export const toUserDto = (
 		roleCodes: userRoleMapping.map((userRoleMapping) => {
 			return userRoleMapping.role.roleCode;
 		}),
+		designation: user.designation,
+		googleCalendarPermission: user.google_calender_permission,
 		reportees: reportees.map((reportee) => {
 			return {
 				userId: reportee.reporteeUser.id,
