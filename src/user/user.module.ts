@@ -1,3 +1,4 @@
+import { UsersPreferences } from './entities/users-preferences.entity';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
@@ -18,7 +19,7 @@ import { AccessTokenStrategy, HeaderApiKeyStrategy } from '../auth/strategies';
 
 @Module({
 	imports: [
-		TypeOrmModule.forFeature([User, Reportee, Role, UserRoleMapping, UserDevice, UserGoogleToken, ReportReportee]),
+		TypeOrmModule.forFeature([User, Reportee, Role, UserRoleMapping, UserDevice, UserGoogleToken, ReportReportee, UsersPreferences]),
 		RedisCacheModule
 	],
 	controllers: [UserController],

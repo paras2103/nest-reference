@@ -44,6 +44,7 @@ export class Columns1718086051593 implements MigrationInterface {
 		await queryRunner.startTransaction();
 		try {
 			await queryRunner.dropColumn('users', 'designation');
+			await queryRunner.dropColumn('users', 'mobile');
 			await queryRunner.dropColumn('users', 'google_calender_permission');
 			await queryRunner.commitTransaction();
 		} catch (err) {

@@ -23,6 +23,6 @@ export class UpdateUserDto {
 
 	@ApiProperty()
 	@IsOptional()
-	@IsPhoneNumber()
+	@IsPhoneNumber('any' as any, { message: 'Please use mobile number with correct format eg: +91xxxxxxxxxx' })
 	mobile: string;
 }
