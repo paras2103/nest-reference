@@ -69,7 +69,7 @@ export class Preference1718088221236 implements MigrationInterface {
 	public async down(queryRunner: QueryRunner): Promise<void> {
 		await queryRunner.startTransaction();
 		try {
-			await queryRunner.dropTable('teams');
+			await queryRunner.dropTable('preferences');
 
 			await queryRunner.commitTransaction();
 		} catch (err) {

@@ -61,6 +61,9 @@ export class User {
 	@Column({ type: 'boolean', nullable: false, default: false })
 	google_calender_permission: boolean;
 
+	@Column({ type: 'varchar', nullable: true, length: 15 })
+	mobile: string;
+
 	// Relations
 	@OneToMany(() => Reportee, (reportee) => reportee.reporteeUser)
 	reporteeDetails: Reportee[];

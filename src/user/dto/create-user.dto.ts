@@ -1,7 +1,7 @@
 // export class CreateUserDto {}
 
-import { IsOptional, IsEmail, MinLength, MaxLength, IsEnum } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { IsEmail, IsEnum, IsOptional, IsPhoneNumber, MaxLength, MinLength } from 'class-validator';
 
 import { SourceType } from '../entities/user.entity';
 
@@ -39,4 +39,14 @@ export class CreateUserDto {
 	@ApiProperty()
 	@IsOptional()
 	imageUrl: string;
+
+	@ApiProperty()
+	@IsOptional()
+	@IsPhoneNumber()
+	mobile: string;
+
+	@ApiProperty()
+	@MinLength(1)
+	@MaxLength(500)
+	designation: string;
 }

@@ -23,6 +23,15 @@ export class Columns1718086051593 implements MigrationInterface {
 					default: false
 				})
 			);
+			await queryRunner.addColumn(
+				'users',
+				new TableColumn({
+					name: 'mobile',
+					type: 'varchar',
+					length: '15',
+					isNullable: true
+				})
+			);
 
 			await queryRunner.commitTransaction();
 		} catch (err) {

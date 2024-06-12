@@ -12,6 +12,7 @@ export const toUserListDto = (users: User[]) => {
 			userId: user.id,
 			name: user.name,
 			email: user.email,
+			mobile: user.mobile,
 			organization: user.organization,
 			source: user.source,
 			linkedin_url: user.linkedin_url,
@@ -20,6 +21,8 @@ export const toUserListDto = (users: User[]) => {
 			googleId: user.googleId,
 			createdAt: user.createdAt,
 			archive: user.archive,
+			designation: user.designation,
+			googleCalendarPermission: user.google_calender_permission,
 			reportees: user.reporteeDetails.map((reportee) => {
 				return {
 					userId: reportee.reporteeUser.id,
@@ -61,6 +64,7 @@ export const toUserDto = (
 		userId: user.id,
 		name: user.name,
 		email: user.email,
+		mobile: user.mobile,
 		organization: user.organization,
 		source: user.source,
 		linkedin_url: user.linkedin_url,
@@ -100,7 +104,7 @@ export const toUserDto = (
 		}),
 		usersPreferences: preferences.map((el) => {
 			return {
-				id: el.userId,
+				id: el.id,
 				name: el.preference?.name,
 				preferenceKey: el.preference?.key,
 				description: el.preference?.description,
