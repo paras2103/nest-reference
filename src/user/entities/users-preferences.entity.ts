@@ -11,10 +11,10 @@ export class UsersPreferences {
 	@Column({ type: 'uuid', name: 'user_id', nullable: false })
 	userId: string;
 
-	@Column({ type: 'varchar', name: 'preference_key', nullable: false })
+	@Column({ type: 'varchar', name: 'key', nullable: false })
 	preferenceKey: string;
 
-	@Column({ type: 'text', name: 'preference_value', nullable: false })
+	@Column({ type: 'varchar', name: 'value', nullable: false })
 	preferenceValue: string;
 
 	@Column({ type: 'timestamp with time zone', name: 'created_at', nullable: false, default: () => 'CURRENT_TIMESTAMP' })
@@ -29,7 +29,7 @@ export class UsersPreferences {
 	// Relations
 	@ManyToOne(() => Preference, (preference) => preference.key)
 	@JoinColumn({
-		name: 'preference_key',
+		name: 'key',
 		referencedColumnName: 'key'
 	})
 	preference: Preference;

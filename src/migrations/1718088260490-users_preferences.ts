@@ -20,8 +20,8 @@ export class UserPreferenceMapping1718088260490 implements MigrationInterface {
 							type: 'uuid',
 							isNullable: false
 						},
-						{ name: 'preference_key', type: 'varchar', isNullable: false },
-						{ name: 'preference_value', type: 'text', isNullable: false },
+						{ name: 'key', type: 'varchar', isNullable: false },
+						{ name: 'value', type: 'varchar', isNullable: false },
 						{
 							name: 'created_at',
 							type: 'timestamp with time zone',
@@ -48,8 +48,8 @@ export class UserPreferenceMapping1718088260490 implements MigrationInterface {
 							referencedColumnNames: ['id']
 						},
 						{
-							name: 'FK_user_preference_mapping_preference_key',
-							columnNames: ['preference_key'],
+							name: 'FK_user_preference_mapping_key',
+							columnNames: ['key'],
 							referencedTableName: 'preferences',
 							referencedColumnNames: ['key']
 						}
