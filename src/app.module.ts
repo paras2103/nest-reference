@@ -17,6 +17,7 @@ import { AccessTokenGuard } from './common/gaurd/access-token.guard';
 
 import { config } from '../ormconfig';
 import { RedisCacheModule } from './common/module/redis-cache.module';
+import { PreferenceModule } from './preference/preference.module';
 
 @Module({
 	imports: [
@@ -29,6 +30,7 @@ import { RedisCacheModule } from './common/module/redis-cache.module';
 		TypeOrmModule.forRoot(config),
 		AuthModule,
 		UserModule,
+		PreferenceModule,
 		RedisCacheModule
 	],
 

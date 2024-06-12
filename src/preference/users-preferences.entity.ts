@@ -1,6 +1,6 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { Preference } from './preference.entity';
-import { User } from './user.entity';
+import { User } from 'src/user/entities/user.entity';
 
 @Entity('users_preferences')
 export class UsersPreferences {

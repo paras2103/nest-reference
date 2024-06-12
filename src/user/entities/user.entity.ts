@@ -1,11 +1,11 @@
-import { UsersPreferences } from './users-preferences.entity';
-import { Column, Entity, ManyToMany, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
 import { Reportee } from './reportee.entity';
 import { ReportReportee } from './reports-reportee.entity';
 import { UserDevice } from './user-device.entity';
 import { UserGoogleToken } from './user-google-token.entity';
 import { UserRoleMapping } from './user-role-mapping.entity';
+import { UsersPreferences } from 'src/preference/users-preferences.entity';
 
 export enum SourceType {
 	WEB = 'web',

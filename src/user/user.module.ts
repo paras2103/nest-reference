@@ -1,4 +1,3 @@
-import { UsersPreferences } from './entities/users-preferences.entity';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
@@ -16,6 +15,7 @@ import { User } from './entities/user.entity';
 import { RedisCacheModule } from '../common/module/redis-cache.module';
 
 import { AccessTokenStrategy, HeaderApiKeyStrategy } from '../auth/strategies';
+import { UsersPreferences } from 'src/preference/users-preferences.entity';
 
 @Module({
 	imports: [
