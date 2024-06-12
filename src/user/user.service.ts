@@ -17,8 +17,7 @@ import { toUserDto, toUserListDto } from './mapper';
 
 import { RedisCacheService } from '../common/service/redis-cache.service';
 import { FindUserListDto } from './dto/find-user-list.dto';
-import { validate } from 'class-validator';
-import { UsersPreferences } from 'src/preference/users-preferences.entity';
+import { UsersPreferences } from '../preference/entities/users-preferences.entity';
 
 @Injectable()
 export class UserService {
