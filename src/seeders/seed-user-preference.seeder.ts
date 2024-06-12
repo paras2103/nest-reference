@@ -1,4 +1,3 @@
-import { Preference } from './../user/entities/preference.entity';
 let preferences = [
 	{
 		name: 'Entry',
