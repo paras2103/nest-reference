@@ -19,7 +19,7 @@ const seeder = async (db) => {
 
 	if (existingRoles.length > 0) {
 		preferences = preferences.filter((role) =>
-			existingRoles.every((existingRole) => !role.key.toLowerCase().includes(existingRole.key.toLowerCase()))
+			existingRoles.every((existingRole) => !role.key.toLowerCase().includes(existingRole.preferenceKey.toLowerCase()))
 		);
 	}
 

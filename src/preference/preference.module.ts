@@ -4,16 +4,16 @@ import { Module } from '@nestjs/common';
 import { RedisCacheModule } from 'src/common/module/redis-cache.module';
 import { PreferenceController } from './preference.controller';
 import { PreferenceService } from './preference.service';
-import { UserService } from 'src/user/user.service';
-import { User } from 'src/user/entities/user.entity';
-import { ReportReportee } from 'src/user/entities/reports-reportee.entity';
-import { Role } from 'src/user/entities/role.entity';
-import { Reportee } from 'src/user/entities/reportee.entity';
-import { UserRoleMapping } from 'src/user/entities/user-role-mapping.entity';
-import { UserDevice } from 'src/user/entities/user-device.entity';
-import { UserGoogleToken } from 'src/user/entities/user-google-token.entity';
-import { UsersPreferences } from './users-preferences.entity';
-import { Preference } from './preference.entity';
+import { UserService } from '../user/user.service';
+import { User } from '../user/entities/user.entity';
+import { ReportReportee } from '../user/entities/reports-reportee.entity';
+import { Role } from '../user/entities/role.entity';
+import { Reportee } from '../user/entities/reportee.entity';
+import { UserRoleMapping } from '../user/entities/user-role-mapping.entity';
+import { UserDevice } from '../user/entities/user-device.entity';
+import { UserGoogleToken } from '../user/entities/user-google-token.entity';
+import { UsersPreferences } from './entities/users-preferences.entity';
+import { Preference } from './entities/preference.entity';
 
 @Module({
 	imports: [

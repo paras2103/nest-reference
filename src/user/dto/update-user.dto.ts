@@ -1,6 +1,15 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsPhoneNumber, MaxLength, MinLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsNotEmpty, IsNotEmptyObject, IsObject, IsOptional, IsPhoneNumber, MaxLength, MinLength } from 'class-validator';
 import { Entity } from 'typeorm';
+
+class TeamPreference {
+	@IsNotEmpty()
+	key: string;
+
+	@IsNotEmpty()
+	value: string;
+}
 
 @Entity()
 export class UpdateUserDto {
@@ -25,4 +34,11 @@ export class UpdateUserDto {
 	@IsOptional()
 	@IsPhoneNumber('any' as any, { message: 'Please use mobile number with correct format eg: +91xxxxxxxxxx' })
 	mobile: string;
+
+	@ApiProperty()
+	@IsNotEmptyObject()
+	@IsObject()
+	@IsOptional()
+	@Type(() => TeamPreference)
+	teamPreference?: { key: string; value: string };
 }

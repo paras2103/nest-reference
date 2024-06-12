@@ -15,7 +15,7 @@ import { User } from './entities/user.entity';
 import { RedisCacheModule } from '../common/module/redis-cache.module';
 
 import { AccessTokenStrategy, HeaderApiKeyStrategy } from '../auth/strategies';
-import { UsersPreferences } from 'src/preference/users-preferences.entity';
+import { UsersPreferences } from '../preference/entities/users-preferences.entity';
 
 @Module({
 	imports: [

@@ -1,5 +1,5 @@
 import type { Repository } from 'typeorm';
-import { Preference } from './preference.entity';
+import { Preference } from './entities/preference.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 
 export class PreferenceService {

@@ -5,7 +5,7 @@ import { ReportReportee } from './reports-reportee.entity';
 import { UserDevice } from './user-device.entity';
 import { UserGoogleToken } from './user-google-token.entity';
 import { UserRoleMapping } from './user-role-mapping.entity';
-import { UsersPreferences } from 'src/preference/users-preferences.entity';
+import { UsersPreferences } from '../../preference//entities/users-preferences.entity';
 
 export enum SourceType {
 	WEB = 'web',

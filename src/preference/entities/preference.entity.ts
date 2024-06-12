@@ -1,5 +1,5 @@
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
-import { UsersPreferences } from './users-preferences.entity';
+import { UsersPreferences } from '../entities/users-preferences.entity';
 
 @Entity('preferences')
 export class Preference {

@@ -1,6 +1,6 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, DeleteDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { Preference } from './preference.entity';
-import { User } from 'src/user/entities/user.entity';
+import { User } from '../../user/entities/user.entity';
 
 @Entity('users_preferences')
 export class UsersPreferences {
@@ -23,7 +23,7 @@ export class UsersPreferences {
 	@Column({ type: 'timestamp with time zone', name: 'updated_at', nullable: false, default: () => 'CURRENT_TIMESTAMP' })
 	updatedAt: Date;
 
-	@Column({ type: 'timestamp with time zone', name: 'deleted_at', nullable: true })
+	@DeleteDateColumn({ type: 'timestamp with time zone', name: 'deleted_at', nullable: true })
 	deletedAt: Date;
 
 	// Relations

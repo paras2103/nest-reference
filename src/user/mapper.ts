@@ -4,7 +4,7 @@ import { ReportReportee } from './entities/reports-reportee.entity';
 import { UserDevice } from './entities/user-device.entity';
 import { UserRoleMapping } from './entities/user-role-mapping.entity';
 import { User } from './entities/user.entity';
-import { UsersPreferences } from '../preference/users-preferences.entity';
+import { UsersPreferences } from '../preference/entities/users-preferences.entity';
 
 export const toUserListDto = (users: User[]) => {
 	return users.map((user) => {
