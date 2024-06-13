@@ -42,13 +42,13 @@ export class UserPreferenceMapping1718088260490 implements MigrationInterface {
 					],
 					foreignKeys: [
 						{
-							name: 'FK_user_preference_mapping_user_id',
+							name: 'users_preferences_user_id_fkey',
 							columnNames: ['user_id'],
 							referencedTableName: 'users',
 							referencedColumnNames: ['id']
 						},
 						{
-							name: 'FK_user_preference_mapping_key',
+							name: 'users_preferences_key_fkey',
 							columnNames: ['key'],
 							referencedTableName: 'preferences',
 							referencedColumnNames: ['key']
@@ -59,7 +59,7 @@ export class UserPreferenceMapping1718088260490 implements MigrationInterface {
 			await queryRunner.createIndex(
 				'users_preferences',
 				new TableIndex({
-					name: 'IDX_USERS_USER_ID',
+					name: 'idx_users_preferences_user_id',
 					columnNames: ['user_id']
 				})
 			);
