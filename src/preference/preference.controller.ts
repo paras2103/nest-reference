@@ -10,7 +10,7 @@ export class PreferenceController {
 	@Public()
 	@UseGuards(AuthGuard('jwt'))
 	@Get()
-	getUserPreferenceOptions() {
+	getUserPreferences() {
 		return this.preferenceService.getAll();
 	}
 }

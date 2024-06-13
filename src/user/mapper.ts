@@ -23,7 +23,7 @@ export const toUserListDto = (users: User[]) => {
 			createdAt: user.createdAt,
 			archive: user.archive,
 			designation: user.designation,
-			googleCalendarPermission: user.google_calender_permission,
+			hasCalendarAccess: user.hasCalendarAccess,
 			reportees: user.reporteeDetails.map((reportee) => {
 				return {
 					userId: reportee.reporteeUser.id,
@@ -48,7 +48,7 @@ export const toUserListDto = (users: User[]) => {
 				title: userRole.role.roleTitle
 			})),
 			hierarchy: user.hierarchy,
-			usersPreferences: user.usersPreferences
+			preferences: user.usersPreferences
 		};
 	});
 };
@@ -78,7 +78,7 @@ export const toUserDto = (
 			return userRoleMapping.role.roleCode;
 		}),
 		designation: user.designation,
-		googleCalendarPermission: user.google_calender_permission,
+		hasCalendarAccess: user.hasCalendarAccess,
 		reportees: reportees.map((reportee) => {
 			return {
 				userId: reportee.reporteeUser.id,
@@ -103,7 +103,7 @@ export const toUserDto = (
 				email: el.userReportee?.email
 			};
 		}),
-		usersPreferences: transformDataArray(preferences, 'key', 'value')
+		preferences: transformDataArray(preferences, 'key', 'value')
 	};
 
 	return userDetails;

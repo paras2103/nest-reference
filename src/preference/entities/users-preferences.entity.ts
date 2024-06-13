@@ -3,7 +3,7 @@ import { Preference } from './preference.entity';
 import { User } from '../../user/entities/user.entity';
 
 @Entity('users_preferences')
-@Unique(['userId', 'preferenceKey'])
+@Unique(['userId', 'key'])
 @Index(['userId'])
 export class UsersPreferences {
 	@PrimaryGeneratedColumn('uuid')
@@ -14,10 +14,10 @@ export class UsersPreferences {
 	userId: string;
 
 	@Column({ type: 'varchar', name: 'key', nullable: false })
-	preferenceKey: string;
+	key: string;
 
 	@Column({ type: 'varchar', name: 'value', nullable: false })
-	preferenceValue: string;
+	value: string;
 
 	@Column({ type: 'timestamp with time zone', name: 'created_at', nullable: false, default: () => 'CURRENT_TIMESTAMP' })
 	createdAt: Date;

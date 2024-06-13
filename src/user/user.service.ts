@@ -251,8 +251,7 @@ export class UserService {
 		return this.usersPreferencesRepo.find({
 			where: {
 				userId: userId
-			},
-			relations: ['preference', 'user']
+			}
 		});
 	}
 

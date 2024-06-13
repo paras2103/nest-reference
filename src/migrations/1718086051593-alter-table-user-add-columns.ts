@@ -17,7 +17,7 @@ export class Columns1718086051593 implements MigrationInterface {
 			await queryRunner.addColumn(
 				'users',
 				new TableColumn({
-					name: 'google_calender_permission',
+					name: 'has_calendar_access',
 					type: 'boolean',
 					isNullable: false,
 					default: false
@@ -45,7 +45,7 @@ export class Columns1718086051593 implements MigrationInterface {
 		try {
 			await queryRunner.dropColumn('users', 'designation');
 			await queryRunner.dropColumn('users', 'mobile');
-			await queryRunner.dropColumn('users', 'google_calender_permission');
+			await queryRunner.dropColumn('users', 'has_calendar_access');
 			await queryRunner.commitTransaction();
 		} catch (err) {
 			await queryRunner.rollbackTransaction();
