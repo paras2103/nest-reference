@@ -1,9 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsNotEmpty, IsNotEmptyObject, IsObject, IsOptional, IsPhoneNumber, MaxLength, MinLength } from 'class-validator';
+import { IsNotEmpty, IsNotEmptyObject, IsObject, IsOptional, IsPhoneNumber, IsUrl, MaxLength, MinLength } from 'class-validator';
 import { Entity } from 'typeorm';
 
-class TeamPreference {
+export class TeamPreference {
 	@IsNotEmpty()
 	key: string;
 
@@ -13,6 +13,11 @@ class TeamPreference {
 
 @Entity()
 export class UpdateUserDto {
+	@ApiProperty()
+	@IsUrl()
+	@IsOptional()
+	imageUrl?: string;
+
 	@ApiProperty()
 	@MinLength(1)
 	@MaxLength(500)

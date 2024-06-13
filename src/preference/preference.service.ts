@@ -10,7 +10,7 @@ export class PreferenceService {
 
 	async getAll(): Promise<Preference[]> {
 		return await this.preferenceRepo.find({
-			select: ['id', 'name', 'key', 'description']
+			select: ['key', 'name', 'description', 'dataType', 'allowedValues', 'defaultValue']
 		});
 	}
 }

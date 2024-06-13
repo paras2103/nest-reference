@@ -1,8 +1,10 @@
-import { Column, DeleteDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, DeleteDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Unique } from 'typeorm';
 import { Preference } from './preference.entity';
 import { User } from '../../user/entities/user.entity';
 
 @Entity('users_preferences')
+@Unique(['userId', 'preferenceKey'])
+@Index(['userId'])
 export class UsersPreferences {
 	@PrimaryGeneratedColumn('uuid')
 	id: string;

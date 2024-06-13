@@ -35,9 +35,19 @@ export class Preference1718088221236 implements MigrationInterface {
 						{
 							name: 'data_type',
 							type: 'enum',
-							enum: ['boolean', 'text', 'varchar', 'object'],
+							enum: ['boolean', 'text', 'enum'],
 							default: "'text'",
 							isNullable: false
+						},
+						{
+							name: 'allowed_values',
+							type: 'varchar []',
+							isNullable: true
+						},
+						{
+							name: 'default_value',
+							type: 'varchar',
+							isNullable: true
 						},
 						{
 							name: 'created_at',

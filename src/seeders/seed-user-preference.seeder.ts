@@ -1,15 +1,11 @@
 let preferences = [
 	{
-		name: 'Entry',
-		key: 'entry_team',
-		description: 'Entry Team',
-		dataType: 'varchar'
-	},
-	{
-		name: 'Growth',
-		key: 'growth_team',
-		description: 'Growth Team',
-		dataType: 'varchar'
+		name: 'User Team',
+		key: 'user_team',
+		description: 'User team (for filtering purposes).',
+		dataType: 'enum',
+		allowedValues: ['entry', 'growth'],
+		defaultValue: "'entry'"
 	}
 ];
 

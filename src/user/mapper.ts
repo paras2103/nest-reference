@@ -5,6 +5,7 @@ import { UserDevice } from './entities/user-device.entity';
 import { UserRoleMapping } from './entities/user-role-mapping.entity';
 import { User } from './entities/user.entity';
 import { UsersPreferences } from '../preference/entities/users-preferences.entity';
+import { handleUserPreferences } from 'src/helpers/user-mapper.helper';
 
 export const toUserListDto = (users: User[]) => {
 	return users.map((user) => {
@@ -102,15 +103,7 @@ export const toUserDto = (
 				email: el.userReportee?.email
 			};
 		}),
-		usersPreferences: preferences.map((el) => {
-			return {
-				id: el.id,
-				name: el.preference?.name,
-				preferenceKey: el.preference?.key,
-				description: el.preference?.description,
-				value: el.preferenceValue
-			};
-		})
+		usersPreferences: handleUserPreferences(preferences)
 	};
 
 	return userDetails;

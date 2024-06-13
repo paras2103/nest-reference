@@ -15,8 +15,14 @@ export class Preference {
 	@Column({ type: 'varchar', name: 'description', nullable: false })
 	description: string;
 
-	@Column({ type: 'enum', name: 'data_type', nullable: false, default: "'text'", enum: ['boolean', 'text', 'varchar', 'object'] })
+	@Column({ type: 'enum', name: 'data_type', nullable: false, default: "'text'", enum: ['boolean', 'enum', 'string', 'object'] })
 	dataType: string;
+
+	@Column({ type: 'varchar', name: 'allowed_values', nullable: true, array: true })
+	allowedValues: string[];
+
+	@Column({ type: 'varchar', name: 'default_value', nullable: true })
+	defaultValue: string;
 
 	@Column({ type: 'timestamp with time zone', name: 'created_at', nullable: false, default: () => 'CURRENT_TIMESTAMP' })
 	createdAt: Date;
