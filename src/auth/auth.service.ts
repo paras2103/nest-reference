@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException, HttpException, HttpStatus } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 
@@ -15,6 +15,8 @@ import { GoogleCodeLoginDto } from './dto/google-code-login.dto';
 import { GoogleRefreshTokenDto } from './dto/google-refresh-token.dto';
 
 import { DeviceType } from '../user/entities/user-device.entity';
+import { SalesforceCodeLoginDto } from './dto/salesforce-code-login.dto';
+import { SalesforceHelper } from 'src/helpers/salesforce.helper';
 
 @Injectable()
 export class AuthService {
@@ -22,7 +24,8 @@ export class AuthService {
 		private configService: ConfigService,
 		private jwtService: JwtService,
 		private readonly userService: UserService,
-		private readonly cacheManager: RedisCacheService
+		private readonly cacheManager: RedisCacheService,
+		private readonly salesforceHelper: SalesforceHelper
 	) {}
 
 	private parseJwt(token: string) {
@@ -173,6 +176,46 @@ export class AuthService {
 		return {
 			tokens: userTokens,
 			googleTokens: tokens,
+			user
+		};
+	}
+
+	async salesforceCodeLogin(salesforceCodeLoginDto: SalesforceCodeLoginDto): Promise<any> {
+		const { code, deviceToken, deviceType, codeVerifier } = salesforceCodeLoginDto;
+
+		const tokenData = await this.salesforceHelper.getSalesforceToken(code, codeVerifier);
+		const { access_token, refresh_token } = tokenData;
+
+		const userInfo = await this.salesforceHelper.getSalesforceUserInfo(access_token);
+		const { email } = userInfo;
+		const userByEmail = await this.userService.findOneByEmail(email, false);
+
+		if (!userByEmail) {
+			throw new UnauthorizedException();
+		}
+
+		const userDevice = await this.userService.findOrCreateUserDevice(userByEmail.userId, deviceToken, deviceType);
+		await this.userService.saveUserGoogleToken(userByEmail.userId, access_token, refresh_token);
+
+		const user = await this.userService.findOne(userByEmail.userId, false);
+
+		const payload = {
+			sub: user.userId,
+			deviceId: userDevice.id,
+			email: user.email,
+			name: user.name,
+			roleCodes: user.roleCodes
+		};
+
+		const userTokens = await this.getTokens(payload);
+
+		const TTL = 30 * 24 * 60 * 60;
+
+		await this.cacheManager.set(userTokens.refresh_token, payload, TTL);
+
+		return {
+			tokens: userTokens,
+			salesforceToken: tokenData,
 			user
 		};
 	}

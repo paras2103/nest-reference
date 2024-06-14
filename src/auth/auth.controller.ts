@@ -10,6 +10,7 @@ import { GoogleLoginDto } from './dto/google-login.dto';
 import { TokenDto } from './dto/token.dto';
 import { GoogleCodeLoginDto } from './dto/google-code-login.dto';
 import { GoogleRefreshTokenDto } from './dto/google-refresh-token.dto';
+import { SalesforceCodeLoginDto } from './dto/salesforce-code-login.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -53,6 +54,20 @@ export class AuthController {
 	@Post('google/login')
 	googleCodeLogin(@Body() googleCodeLoginDto: GoogleCodeLoginDto) {
 		return this.authService.googleCodeLogin(googleCodeLoginDto).catch((error: Error) => {
+			console.log('error: ', error);
+			throw new HttpException(
+				{
+					message: 'Unauthorized'
+				},
+				HttpStatus.UNAUTHORIZED
+			);
+		});
+	}
+
+	@Public()
+	@Post('salesforce/login')
+	salesforceCodeLogin(@Body() salesforceCodeLoginDto: SalesforceCodeLoginDto) {
+		return this.authService.salesforceCodeLogin(salesforceCodeLoginDto).catch((error: Error) => {
 			console.log('error: ', error);
 			throw new HttpException(
 				{
