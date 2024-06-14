@@ -32,8 +32,4 @@ export class Preference {
 
 	@Column({ type: 'timestamp with time zone', name: 'deleted_at', nullable: true })
 	deletedAt: Date;
-
-	// Relations
-	@OneToMany(() => UsersPreferences, (usersPreferences) => usersPreferences.preference)
-	usersPreferences: UsersPreferences[];
 }

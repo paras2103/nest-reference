@@ -58,7 +58,7 @@ export class User {
 	@Column({ type: 'varchar', nullable: true })
 	designation: string;
 
-	@Column({ type: 'boolean', name: 'has_calendar_permission', nullable: false, default: false })
+	@Column({ type: 'boolean', name: 'has_calendar_access', nullable: false, default: false })
 	hasCalendarAccess: boolean;
 
 	@Column({ type: 'varchar', nullable: true, length: 15 })

@@ -1,8 +1,8 @@
 let preferences = [
 	{
-		name: 'User Team',
-		key: 'user_team',
-		description: 'User team (for filtering purposes).',
+		name: 'Team',
+		key: 'team',
+		description: 'Team',
 		dataType: 'enum',
 		allowedValues: ['entry', 'growth'],
 		defaultValue: "'entry'"

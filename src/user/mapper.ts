@@ -5,7 +5,7 @@ import { UserDevice } from './entities/user-device.entity';
 import { UserRoleMapping } from './entities/user-role-mapping.entity';
 import { User } from './entities/user.entity';
 import { UsersPreferences } from '../preference/entities/users-preferences.entity';
-import { transformDataArray } from 'src/helpers/common-mapping.helper';
+import { keyBy } from '../helpers/common.helper';
 
 export const toUserListDto = (users: User[]) => {
 	return users.map((user) => {
@@ -103,7 +103,7 @@ export const toUserDto = (
 				email: el.userReportee?.email
 			};
 		}),
-		preferences: transformDataArray(preferences, 'key', 'value')
+		preferences: keyBy(preferences, 'key', 'value')
 	};
 
 	return userDetails;
