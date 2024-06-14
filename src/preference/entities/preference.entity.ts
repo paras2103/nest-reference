@@ -15,7 +15,7 @@ export class Preference {
 	@Column({ type: 'varchar', name: 'description', nullable: false })
 	description: string;
 
-	@Column({ type: 'enum', name: 'data_type', nullable: false, default: "'text'", enum: ['boolean', 'enum', 'string', 'object'] })
+	@Column({ type: 'enum', name: 'data_type', nullable: false, default: "'text'", enum: ['boolean', 'text', 'enum'] })
 	dataType: string;
 
 	@Column({ type: 'varchar', name: 'allowed_values', nullable: true, array: true })
