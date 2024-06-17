@@ -40,9 +40,16 @@ export class S3Service {
 			console.log(e);
 		}
 	}
-	private async _getFileUrl(key: string) {
+	/**
+	 * Private method to generate a URL for the uploaded file.
+	 * @param key - The unique identifier of the file in S3 bucket.
+	 * @param folderPath (Optional) - If provided, it will be appended as the directory path where the file will be located. Note: starting and trailing slash not needed
+	 */
+	private async _getFileUrl(key: string, folderPath?: string): Promise<{ url: string }> {
 		return {
-			url: `https://${this.AWS_S3_BUCKET}.s3.${this.AWS_REGION}.amazonaws.com/${key}?id=${Math.floor(Math.random() * 999) + 1}`
+			url: `https://${this.AWS_S3_BUCKET}.s3.${this.AWS_REGION}.amazonaws.com/${folderPath ? `${folderPath}/` : ''}${key}?id=${
+				Math.floor(Math.random() * 999) + 1
+			}`
 		};
 	}
 }
