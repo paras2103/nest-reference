@@ -47,6 +47,6 @@ export class CreateUserDto {
 
 	@ApiProperty()
 	@MinLength(1)
-	@MaxLength(500)
+	@MaxLength(250)
 	designation: string;
 }

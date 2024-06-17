@@ -250,7 +250,7 @@ export class UserService {
 	async getUserPreferences(userId: string) {
 		return this.usersPreferencesRepo.find({
 			where: {
-				userId: userId
+				userId
 			}
 		});
 	}

@@ -20,14 +20,14 @@ export class UpdateUserDto {
 
 	@ApiProperty()
 	@MinLength(1)
-	@MaxLength(500)
+	@MaxLength(250)
 	@IsOptional()
 	designation?: string;
 
 	@ApiProperty()
 	@MinLength(1)
 	@IsOptional()
-	@MaxLength(500)
+	@MaxLength(250)
 	linkedin_url?: string;
 
 	@ApiProperty()

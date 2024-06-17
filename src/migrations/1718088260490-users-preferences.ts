@@ -20,8 +20,16 @@ export class UserPreferenceMapping1718088260490 implements MigrationInterface {
 							type: 'uuid',
 							isNullable: false
 						},
-						{ name: 'key', type: 'varchar', isNullable: false },
-						{ name: 'value', type: 'varchar', isNullable: false },
+						{
+							name: 'key',
+							type: 'varchar',
+							isNullable: false
+						},
+						{
+							name: 'value',
+							type: 'varchar',
+							isNullable: false
+						},
 						{
 							name: 'created_at',
 							type: 'timestamp with time zone',
