@@ -31,8 +31,6 @@ export class S3Service {
 			}
 		});
 
-		console.log(params);
-
 		try {
 			await this.s3.send(params);
 			return this._getFileUrl(key);
