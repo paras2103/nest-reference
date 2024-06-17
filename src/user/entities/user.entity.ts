@@ -1,5 +1,6 @@
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
+import { UsersPreferences } from '../../preference/entities/users-preferences.entity';
 import { Reportee } from './reportee.entity';
 import { ReportReportee } from './reports-reportee.entity';
 import { UserDevice } from './user-device.entity';
@@ -54,6 +55,18 @@ export class User {
 	@Column({ type: 'int', nullable: true })
 	hierarchy: number;
 
+	@Column({ type: 'varchar', nullable: true })
+	designation: string;
+
+	@Column({ type: 'boolean', name: 'has_calendar_access', nullable: false, default: false })
+	hasCalendarAccess: boolean;
+
+	@Column({ type: 'varchar', nullable: true, length: 15 })
+	mobile: string;
+
+	@Column({ type: 'varchar', name: 'country_code', nullable: true, length: 3 })
+	countryCode: string;
+
 	// Relations
 	@OneToMany(() => Reportee, (reportee) => reportee.reporteeUser)
 	reporteeDetails: Reportee[];
@@ -72,4 +85,7 @@ export class User {
 
 	@OneToMany(() => ReportReportee, (reportReportee) => reportReportee.userManager)
 	userReportManagers: ReportReportee[];
+
+	@OneToMany(() => UsersPreferences, (userPreference) => userPreference.user)
+	usersPreferences: UsersPreferences[];
 }

@@ -22,7 +22,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
 	async validate(request: Request, accessToken: string, refreshToken: string, profile: any, done: VerifyCallback): Promise<any> {
 		console.log('accessToken: ', accessToken);
 		console.log('refreshToken: ', refreshToken);
-		const { emails, id: googleId, displayName: name, photos } = profile;
+		const { emails, id: googleId, displayName: name, photos, mobile, designation } = profile;
 		const email = emails[0].value;
 		const imageUrl = photos[0].value;
 
@@ -36,6 +36,8 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
 				email,
 				name,
 				imageUrl,
+				mobile,
+				designation,
 				linkedin_url: '',
 				affinity_api_key: ''
 			};

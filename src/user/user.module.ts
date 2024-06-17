@@ -15,10 +15,11 @@ import { User } from './entities/user.entity';
 import { RedisCacheModule } from '../common/module/redis-cache.module';
 
 import { AccessTokenStrategy, HeaderApiKeyStrategy } from '../auth/strategies';
+import { UsersPreferences } from '../preference/entities/users-preferences.entity';
 
 @Module({
 	imports: [
-		TypeOrmModule.forFeature([User, Reportee, Role, UserRoleMapping, UserDevice, UserGoogleToken, ReportReportee]),
+		TypeOrmModule.forFeature([User, Reportee, Role, UserRoleMapping, UserDevice, UserGoogleToken, ReportReportee, UsersPreferences]),
 		RedisCacheModule
 	],
 	controllers: [UserController],

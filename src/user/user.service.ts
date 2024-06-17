@@ -17,6 +17,7 @@ import { toUserDto, toUserListDto } from './mapper';
 
 import { RedisCacheService } from '../common/service/redis-cache.service';
 import { FindUserListDto } from './dto/find-user-list.dto';
+import { UsersPreferences } from '../preference/entities/users-preferences.entity';
 
 @Injectable()
 export class UserService {
@@ -35,7 +36,9 @@ export class UserService {
 		@InjectRepository(UserGoogleToken)
 		private userGoogleToken: Repository<UserGoogleToken>,
 		@InjectRepository(ReportReportee)
-		private userReportReporteesRepo: Repository<ReportReportee>
+		private userReportReporteesRepo: Repository<ReportReportee>,
+		@InjectRepository(UsersPreferences)
+		private usersPreferencesRepo: Repository<UsersPreferences>
 	) {}
 
 	async checkUserById(userId: string) {
@@ -72,12 +75,18 @@ export class UserService {
 
 		return {
 			message: 'User added successfully',
-			user: toUserDto(user, [], roles, [], [])
+			user: toUserDto(user, [], roles, [], [], [])
 		};
 	}
 
 	async find(query: FindUserListDto) {
-		const relations = ['reporteeDetails', 'reporteeDetails.reporteeUser', 'userReportReportees', 'userReportReportees.userReportee'];
+		const relations = [
+			'reporteeDetails',
+			'reporteeDetails.reporteeUser',
+			'userReportReportees',
+			'userReportReportees.userReportee',
+			'usersPreferences'
+		];
 		const whereQuery = query.roles
 			? {
 					archive: false,
@@ -101,9 +110,14 @@ export class UserService {
 
 	async findAll() {
 		const dbUsers = await this.userRepo.find({
-			relations: ['reporteeDetails', 'reporteeDetails.reporteeUser', 'userReportReportees', 'userReportReportees.userReportee']
+			relations: [
+				'reporteeDetails',
+				'reporteeDetails.reporteeUser',
+				'userReportReportees',
+				'userReportReportees.userReportee',
+				'usersPreferences.preference'
+			]
 		});
-
 		return toUserListDto(dbUsers);
 	}
 
@@ -130,13 +144,14 @@ export class UserService {
 			);
 		}
 
-		const [reporteeList, roles, devices, reportReportees] = await Promise.all([
+		const [reporteeList, roles, devices, reportReportees, preferences] = await Promise.all([
 			this.getReporteeList(dbUser.id),
 			this.getUserRole(dbUser.id),
 			this.getUserDevices(dbUser.id),
-			this.getUserReportReportees(dbUser.id)
+			this.getUserReportReportees(dbUser.id),
+			this.getUserPreferences(dbUser.id)
 		]);
-		const user = toUserDto(dbUser, reporteeList, roles, devices, reportReportees);
+		const user = toUserDto(dbUser, reporteeList, roles, devices, reportReportees, preferences);
 
 		const yearTTL = 365 * 24 * 60 * 60;
 		await this.cacheManager.set(user.userId, user, yearTTL);
@@ -229,6 +244,14 @@ export class UserService {
 				managerId: userId
 			},
 			relations: ['userReportee']
+		});
+	}
+
+	async getUserPreferences(userId: string) {
+		return this.usersPreferencesRepo.find({
+			where: {
+				userId
+			}
 		});
 	}
 
