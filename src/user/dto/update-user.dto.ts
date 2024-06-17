@@ -1,15 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import { IsNotEmpty, IsNotEmptyObject, IsObject, IsOptional, IsPhoneNumber, IsUrl, MaxLength, MinLength } from 'class-validator';
+import { IsNotEmptyObject, IsObject, IsOptional, IsUrl, MaxLength, MinLength } from 'class-validator';
+import type { Preference } from 'src/preference/entities/preference.entity';
 import { Entity } from 'typeorm';
 
-export class TeamPreference {
-	@IsNotEmpty()
-	key: string;
-
-	@IsNotEmpty()
-	value: string;
-}
+import { MobileDTO } from 'src/common/dto/mobile.dto';
+import { IsMobile } from 'src/common/validators/mobile.validator';
 
 @Entity()
 export class UpdateUserDto {
@@ -37,13 +32,14 @@ export class UpdateUserDto {
 
 	@ApiProperty()
 	@IsOptional()
-	@IsPhoneNumber('any' as any, { message: 'Please use mobile number with correct format eg: +91xxxxxxxxxx' })
-	mobile: string;
+	@IsNotEmptyObject()
+	@IsObject()
+	@IsMobile({ throw_error: true })
+	mobile?: MobileDTO;
 
 	@ApiProperty()
 	@IsNotEmptyObject()
 	@IsObject()
 	@IsOptional()
-	@Type(() => TeamPreference)
-	teamPreference?: { key: string; value: string };
+	preferences?: Preference;
 }
