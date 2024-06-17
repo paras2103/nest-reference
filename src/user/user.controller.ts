@@ -1,15 +1,15 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { FileInterceptor } from '@nestjs/platform-express';
+
 import { S3Service } from './../common/service/s3.service';
+import { GetCurrentUser, Public } from '../common/decorators';
+import { fileValidation } from '../common/utils';
 
 import { CreateUserDto } from './dto/create-user.dto';
-import { UserService } from './user.service';
-
-import { FileInterceptor } from '@nestjs/platform-express';
-import { GetCurrentUser, Public } from '../common/decorators';
 import { FindUserListDto } from './dto/find-user-list.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { fileValidation } from '../common/utils';
+import { UserService } from './user.service';
 
 @Controller('user')
 export class UserController {

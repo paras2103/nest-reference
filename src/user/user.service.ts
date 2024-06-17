@@ -5,6 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Raw, Repository } from 'typeorm';
 
 import { CreateUserDto } from './dto/create-user.dto';
+import { FindUserListDto } from './dto/find-user-list.dto';
 
 import { Reportee } from './entities/reportee.entity';
 import { ReportReportee } from './entities/reports-reportee.entity';
@@ -15,13 +16,12 @@ import { UserRoleMapping } from './entities/user-role-mapping.entity';
 import { User } from './entities/user.entity';
 
 import { toUserDto, toUserListDto } from './mapper';
+import { keyBy } from '../helpers/common.helper';
 
 import { RedisCacheService } from '../common/service/redis-cache.service';
 import { Preference } from '../preference/entities/preference.entity';
 import { UsersPreferences } from '../preference/entities/users-preferences.entity';
 import { PreferenceService } from '../preference/preference.service';
-import { FindUserListDto } from './dto/find-user-list.dto';
-import { keyBy } from 'src/helpers/common.helper';
 
 @Injectable()
 export class UserService {
@@ -87,9 +87,9 @@ export class UserService {
 	}
 	async update(updateUserDto: UpdateUserDto, currentUser: User & { userId: string }) {
 		try {
-			const { preferences, mobile, ...toUpdateUserData } = { ...updateUserDto };
+			const { preferences, mobile, ...toUpdateUserData } = updateUserDto;
 			if (preferences) {
-				await this.setUsersPreferences(preferences, currentUser);
+				await this._setUsersPreferences(preferences, currentUser);
 			}
 
 			const user = await this.userRepo.save({
@@ -117,7 +117,8 @@ export class UserService {
 			throw new HttpException(error, HttpStatus.BAD_REQUEST);
 		}
 	}
-	async setUsersPreferences(preferences: Preference, currentUser: User & { userId: string }) {
+
+	private async _setUsersPreferences(preferences: Preference, currentUser: User & { userId: string }) {
 		const dbPreferences = await this.preferencesRepo.find();
 		const dbPreferencesByKey = keyBy(dbPreferences, 'key');
 		const processedPreferences: [string, string | boolean][] = Object.entries(preferences);
@@ -126,7 +127,7 @@ export class UserService {
 		if (Object.keys(errorMessages).length > 0) {
 			throw new UnprocessableEntityException(errorMessages);
 		}
-		for await (const [key, value] of processedPreferences) {
+		for (const [key, value] of processedPreferences) {
 			await this.usersPreferencesRepo.upsert(
 				{
 					userId: currentUser.userId,
