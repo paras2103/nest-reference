@@ -53,7 +53,8 @@ export class UserPreferenceMapping1718088260490 implements MigrationInterface {
 							referencedTableName: 'preferences',
 							referencedColumnNames: ['key']
 						}
-					]
+					],
+					uniques: [{ name: 'users_preferences_user_id_key', columnNames: ['user_id', 'key'] }]
 				})
 			);
 			await queryRunner.createIndex(

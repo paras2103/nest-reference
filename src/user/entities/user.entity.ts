@@ -1,11 +1,11 @@
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
+import { UsersPreferences } from '../../preference/entities/users-preferences.entity';
 import { Reportee } from './reportee.entity';
 import { ReportReportee } from './reports-reportee.entity';
 import { UserDevice } from './user-device.entity';
 import { UserGoogleToken } from './user-google-token.entity';
 import { UserRoleMapping } from './user-role-mapping.entity';
-import { UsersPreferences } from '../../preference/entities/users-preferences.entity';
 
 export enum SourceType {
 	WEB = 'web',
@@ -63,6 +63,9 @@ export class User {
 
 	@Column({ type: 'varchar', nullable: true, length: 15 })
 	mobile: string;
+
+	@Column({ type: 'varchar', name: 'country_code', nullable: true, length: 3 })
+	countryCode: string;
 
 	// Relations
 	@OneToMany(() => Reportee, (reportee) => reportee.reporteeUser)

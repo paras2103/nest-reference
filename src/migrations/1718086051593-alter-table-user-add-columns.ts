@@ -32,6 +32,15 @@ export class Columns1718086051593 implements MigrationInterface {
 					isNullable: true
 				})
 			);
+			await queryRunner.addColumn(
+				'users',
+				new TableColumn({
+					name: 'country_code',
+					type: 'char',
+					length: '3',
+					isNullable: true
+				})
+			);
 
 			await queryRunner.commitTransaction();
 		} catch (err) {
@@ -46,6 +55,7 @@ export class Columns1718086051593 implements MigrationInterface {
 			await queryRunner.dropColumn('users', 'designation');
 			await queryRunner.dropColumn('users', 'mobile');
 			await queryRunner.dropColumn('users', 'has_calendar_access');
+			await queryRunner.dropColumn('users', 'country_code');
 			await queryRunner.commitTransaction();
 		} catch (err) {
 			await queryRunner.rollbackTransaction();
