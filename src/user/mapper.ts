@@ -1,4 +1,4 @@
-import { maskString } from 'src/helpers/mask.helper';
+// import { maskString } from 'src/helpers/mask.helper';
 import { Reportee } from './entities/reportee.entity';
 import { ReportReportee } from './entities/reports-reportee.entity';
 import { UserDevice } from './entities/user-device.entity';
@@ -71,7 +71,8 @@ export const toUserDto = (
 		organization: user.organization,
 		source: user.source,
 		linkedin_url: user.linkedin_url,
-		affinity_api_key: maskString(Buffer.from(user.affinity_api_key, 'base64').toString('ascii')),
+		affinity_api_key: user.affinity_api_key,
+		// affinity_api_key: maskString(Buffer.from(user.affinity_api_key, 'base64').toString('ascii')),
 		imageUrl: user.imageUrl,
 		googleId: user.googleId,
 		createdAt: user.createdAt,
