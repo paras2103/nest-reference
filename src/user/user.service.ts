@@ -1,9 +1,11 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, UnprocessableEntityException } from '@nestjs/common';
+import { UpdateUserDto } from './dto/update-user.dto';
 
 import { InjectRepository } from '@nestjs/typeorm';
-import { Raw, Repository, In } from 'typeorm';
+import { In, Raw, Repository } from 'typeorm';
 
 import { CreateUserDto } from './dto/create-user.dto';
+import { FindUserListDto } from './dto/find-user-list.dto';
 
 import { Reportee } from './entities/reportee.entity';
 import { ReportReportee } from './entities/reports-reportee.entity';
@@ -14,10 +16,12 @@ import { UserRoleMapping } from './entities/user-role-mapping.entity';
 import { User } from './entities/user.entity';
 
 import { toUserDto, toUserListDto } from './mapper';
+import { keyBy } from '../helpers/common.helper';
 
 import { RedisCacheService } from '../common/service/redis-cache.service';
-import { FindUserListDto } from './dto/find-user-list.dto';
+import { Preference } from '../preference/entities/preference.entity';
 import { UsersPreferences } from '../preference/entities/users-preferences.entity';
+import { PreferenceService } from '../preference/preference.service';
 
 @Injectable()
 export class UserService {
@@ -38,7 +42,10 @@ export class UserService {
 		@InjectRepository(ReportReportee)
 		private userReportReporteesRepo: Repository<ReportReportee>,
 		@InjectRepository(UsersPreferences)
-		private usersPreferencesRepo: Repository<UsersPreferences>
+		private usersPreferencesRepo: Repository<UsersPreferences>,
+		@InjectRepository(Preference)
+		private preferencesRepo: Repository<Preference>,
+		private readonly preferenceService: PreferenceService
 	) {}
 
 	async checkUserById(userId: string) {
@@ -77,6 +84,59 @@ export class UserService {
 			message: 'User added successfully',
 			user: toUserDto(user, [], roles, [], [], [])
 		};
+	}
+	async update(updateUserDto: UpdateUserDto, currentUser: User & { userId: string }) {
+		try {
+			const { preferences, mobile, ...toUpdateUserData } = updateUserDto;
+			if (preferences) {
+				await this._setUsersPreferences(preferences, currentUser);
+			}
+
+			const user = await this.userRepo.save({
+				id: currentUser.userId,
+				...(mobile?.number && { mobile: mobile.number, countryCode: mobile.countryCode }),
+				...toUpdateUserData
+			});
+			if (!user) {
+				throw new HttpException('User not found.', HttpStatus.BAD_REQUEST);
+			}
+
+			await this.cacheManager.del(currentUser.userId);
+			const userData = await this.findOne(currentUser.userId);
+			return {
+				message: 'User updated successfully',
+				user: userData
+			};
+		} catch (error) {
+			if (error.status === 422) {
+				throw new HttpException(
+					{ error: error.response, message: 'Unprocessable entity', messages: [] },
+					HttpStatus.UNPROCESSABLE_ENTITY
+				);
+			}
+			throw new HttpException(error, HttpStatus.BAD_REQUEST);
+		}
+	}
+
+	private async _setUsersPreferences(preferences: Preference, currentUser: User & { userId: string }) {
+		const dbPreferences = await this.preferencesRepo.find();
+		const dbPreferencesByKey = keyBy(dbPreferences, 'key');
+		const processedPreferences: [string, string | boolean][] = Object.entries(preferences);
+		const errorMessages = this.preferenceService.validate(dbPreferencesByKey, processedPreferences);
+
+		if (Object.keys(errorMessages).length > 0) {
+			throw new UnprocessableEntityException(errorMessages);
+		}
+		for (const [key, value] of processedPreferences) {
+			await this.usersPreferencesRepo.upsert(
+				{
+					userId: currentUser.userId,
+					key: dbPreferencesByKey[key],
+					value: value as string
+				},
+				['userId', 'key']
+			);
+		}
 	}
 
 	async find(query: FindUserListDto) {

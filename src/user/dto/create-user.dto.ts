@@ -1,9 +1,11 @@
 // export class CreateUserDto {}
 
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsEnum, IsOptional, IsPhoneNumber, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsEnum, IsObject, IsOptional, MaxLength, MinLength } from 'class-validator';
 
 import { SourceType } from '../entities/user.entity';
+import { IsMobile } from 'src/common/validators/mobile.validator';
+import type { MobileDTO } from 'src/common/dto/mobile.dto';
 
 export class CreateUserDto {
 	@ApiProperty()
@@ -42,7 +44,8 @@ export class CreateUserDto {
 
 	@ApiProperty()
 	@IsOptional()
-	@IsPhoneNumber()
+	@IsObject()
+	@IsMobile({ throw_error: true })
 	mobile: string;
 
 	@ApiProperty()

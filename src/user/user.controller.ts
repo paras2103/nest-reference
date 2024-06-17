@@ -1,19 +1,40 @@
-import { Controller, Get, Post, Body, Param, UseGuards, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { FileInterceptor } from '@nestjs/platform-express';
 
-import { UserService } from './user.service';
+import { S3Service } from './../common/service/s3.service';
+import { GetCurrentUser, Public } from '../common/decorators';
+import { fileValidation } from '../common/utils';
+
 import { CreateUserDto } from './dto/create-user.dto';
-
-import { Public } from '../common/decorators';
 import { FindUserListDto } from './dto/find-user-list.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+import { UserService } from './user.service';
 
 @Controller('user')
 export class UserController {
-	constructor(private readonly userService: UserService) {}
+	constructor(private readonly userService: UserService, private readonly s3Service: S3Service) {}
 
 	@Post()
 	create(@Body() createUserDto: CreateUserDto) {
 		return this.userService.create(createUserDto);
+	}
+	@Patch()
+	@UseGuards(AuthGuard('jwt'))
+	update(@Body() updateUserDto: UpdateUserDto, @GetCurrentUser() user) {
+		return this.userService.update(updateUserDto, user);
+	}
+
+	@Post('upload')
+	@UseGuards(AuthGuard('jwt'))
+	@UseInterceptors(FileInterceptor('file'))
+	async uploadFile(
+		@UploadedFile(fileValidation())
+		file,
+		@GetCurrentUser() user
+	) {
+		const { url: imageUrl } = await this.s3Service.uploadFile(file, user.userId);
+		return this.userService.update({ imageUrl } as UpdateUserDto, user);
 	}
 
 	@Public()
@@ -49,6 +70,13 @@ export class UserController {
 	@Get('/google-token/:id')
 	getUserGoogleToken(@Param('id') id: string) {
 		return this.userService.getUserGoogleToken(id);
+	}
+
+	@Public()
+	@UseGuards(AuthGuard('jwt'))
+	@Get('/me')
+	findUserData(@GetCurrentUser() user: any) {
+		return this.userService.findOne(user.userId);
 	}
 
 	@Public()
