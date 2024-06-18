@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmptyObject, IsObject, IsOptional, IsUrl, MaxLength, MinLength } from 'class-validator';
+import { IsNotEmpty, IsNotEmptyObject, IsObject, IsOptional, IsUrl, MaxLength, MinLength } from 'class-validator';
 import type { Preference } from 'src/preference/entities/preference.entity';
 import { Entity } from 'typeorm';
 
@@ -11,24 +11,29 @@ export class UpdateUserDto {
 	@ApiProperty()
 	@IsUrl()
 	@IsOptional()
+	@IsNotEmpty()
 	imageUrl?: string;
 
 	@ApiProperty()
 	@MinLength(1)
 	@MaxLength(250)
 	@IsOptional()
+	@IsNotEmpty()
 	designation?: string;
 
 	@ApiProperty()
 	@MinLength(1)
 	@IsOptional()
 	@MaxLength(250)
-	linkedin_url?: string;
+	@IsUrl()
+	@IsNotEmpty()
+	linkedinUrl?: string;
 
 	@ApiProperty()
 	@MinLength(10)
 	@IsOptional()
-	affinity_api_key?: string;
+	@IsNotEmpty()
+	affinityApiKey?: string;
 
 	@ApiProperty()
 	@IsOptional()
