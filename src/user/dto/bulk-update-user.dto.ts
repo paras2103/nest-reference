@@ -29,12 +29,14 @@ class UserUpdateDTO {
 	@IsUrl()
 	@IsOptional()
 	@IsString()
+	@IsNotEmpty()
 	imageUrl?: string;
 
 	@ApiProperty()
 	@MaxLength(250)
 	@IsString()
 	@IsOptional()
+	@IsNotEmpty()
 	designation?: string;
 
 	@ApiProperty()
@@ -42,12 +44,14 @@ class UserUpdateDTO {
 	@MaxLength(250)
 	@IsString()
 	@IsUrl()
+	@IsNotEmpty()
 	linkedinUrl?: string;
 
 	@ApiProperty()
 	@MinLength(10)
 	@IsOptional()
 	@IsString()
+	@IsNotEmpty()
 	affinityApiKey?: string;
 
 	@ApiProperty()
