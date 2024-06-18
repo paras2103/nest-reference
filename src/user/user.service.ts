@@ -23,6 +23,7 @@ import { Preference } from '../preference/entities/preference.entity';
 import { UsersPreferences } from '../preference/entities/users-preferences.entity';
 import { PreferenceService } from '../preference/preference.service';
 import { UserUpdateDTO } from './dto/bulk-update-user.dto';
+import { maskString } from 'src/helpers/mask.helper';
 
 @Injectable()
 export class UserService {
@@ -86,19 +87,28 @@ export class UserService {
 			user: toUserDto(user, [], roles, [], [], [])
 		};
 	}
-	async update(updateUserDto: UpdateUserDto, userId: string) {
+	async update(updateUserDto: UpdateUserDto, userDTO: (User & { userId: string }) | { userId: string }) {
 		try {
+			const { userId } = userDTO;
 			const { preferences, mobile, ...toUpdateUserData } = updateUserDto;
 			if (preferences) {
 				await this._setUsersPreferences(preferences, userId);
 			}
-			const payload = {
-				linkedinUrl: toUpdateUserData.linkedinUrl,
+			const payload: {
+				hasCalendarAccess?: boolean;
+				imageUrl?: string;
+				designation?: string;
+				linkedin_url?: string;
+				affinity_api_key?: string;
+			} = {
+				linkedin_url: toUpdateUserData.linkedinUrl,
 				designation: toUpdateUserData.designation,
-				affinityApiKey: toUpdateUserData.affinityApiKey,
 				imageUrl: toUpdateUserData.imageUrl,
 				...(mobile?.number && { mobile: mobile.number, countryCode: mobile.countryCode })
 			};
+			if (toUpdateUserData.affinityApiKey) {
+				payload.affinity_api_key = Buffer.from(`:${toUpdateUserData.affinityApiKey}`).toString('base64');
+			}
 			const user = await this.userRepo.save({
 				id: userId,
 				...payload
@@ -108,7 +118,7 @@ export class UserService {
 			}
 
 			await this.cacheManager.del(userId);
-			const userData = await this.findOne(userId);
+			const userData = await this.findOne(userId, true, { maskAffinityKey: true });
 			return {
 				message: 'User updated successfully',
 				user: userData
@@ -131,15 +141,22 @@ export class UserService {
 				if (preferences) {
 					await this._setUsersPreferences(preferences, userId);
 				}
-				const payload = {
+				const payload: {
+					hasCalendarAccess?: boolean;
+					imageUrl?: string;
+					designation?: string;
+					linkedin_url?: string;
+					affinity_api_key?: string;
+				} = {
 					linkedin_url: toUpdateUserData.linkedinUrl,
 					hasCalendarAccess: toUpdateUserData.hasCalendarAccess,
 					designation: toUpdateUserData.designation,
-					affinityApiKey: toUpdateUserData.affinityApiKey,
 					imageUrl: toUpdateUserData.imageUrl,
 					...(mobile?.number && { mobile: mobile.number, countryCode: mobile.countryCode })
 				};
-
+				if (toUpdateUserData.affinityApiKey) {
+					payload.affinity_api_key = Buffer.from(`:${toUpdateUserData.affinityApiKey}`).toString('base64');
+				}
 				const user = await this.userRepo.save({
 					id: userId,
 					...payload
@@ -224,10 +241,13 @@ export class UserService {
 		return toUserListDto(dbUsers);
 	}
 
-	async findOne(userId: string, cache = true) {
+	async findOne(userId: string, cache = true, optionalParams: { maskAffinityKey?: boolean } = {}) {
 		if (cache) {
 			const cacheUser = await this.cacheManager.get(userId);
 			if (cacheUser) {
+				if (optionalParams.maskAffinityKey) {
+					cacheUser.affinity_api_key = maskString(Buffer.from(cacheUser.affinity_api_key, 'base64').toString('ascii'));
+				}
 				return cacheUser;
 			}
 		}
@@ -259,7 +279,9 @@ export class UserService {
 		const yearTTL = 365 * 24 * 60 * 60;
 		await this.cacheManager.set(user.userId, user, yearTTL);
 		await this.cacheManager.set(user.email, user, yearTTL);
-
+		if (optionalParams.maskAffinityKey) {
+			user.affinity_api_key = maskString(Buffer.from(user.affinity_api_key, 'base64').toString('ascii'));
+		}
 		return user;
 	}
 
