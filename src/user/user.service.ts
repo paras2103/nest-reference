@@ -15,14 +15,14 @@ import { UserGoogleToken } from './entities/user-google-token.entity';
 import { UserRoleMapping } from './entities/user-role-mapping.entity';
 import { User } from './entities/user.entity';
 
-import { toUserDto, toUserListDto } from './mapper';
 import { keyBy } from '../helpers/common.helper';
+import { toUserDto, toUserListDto } from './mapper';
 
 import { RedisCacheService } from '../common/service/redis-cache.service';
 import { Preference } from '../preference/entities/preference.entity';
 import { UsersPreferences } from '../preference/entities/users-preferences.entity';
 import { PreferenceService } from '../preference/preference.service';
-import { BulkUpdateDTO } from './dto/bulk-update-user.dto';
+import { UserUpdateDTO } from './dto/bulk-update-user.dto';
 
 @Injectable()
 export class UserService {
@@ -124,9 +124,9 @@ export class UserService {
 		}
 	}
 
-	async bulkUpdate(updateUserDto: BulkUpdateDTO) {
+	async bulkUpdate(updateUserDto: UserUpdateDTO[]) {
 		try {
-			for (const userDataToUpdate of updateUserDto.users) {
+			for (const userDataToUpdate of updateUserDto) {
 				const { preferences, mobile, userId, ...toUpdateUserData } = userDataToUpdate;
 				if (preferences) {
 					await this._setUsersPreferences(preferences, userId);

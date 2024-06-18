@@ -28,7 +28,7 @@ export class UserController {
 	@Patch('bulk')
 	@UseGuards(AuthGuard('api-key'))
 	bulkUpdate(@Body() updateUserDto: BulkUpdateDTO) {
-		return this.userService.bulkUpdate(updateUserDto);
+		return this.userService.bulkUpdate(updateUserDto.users);
 	}
 
 	@Post('upload')

@@ -19,7 +19,7 @@ import { MobileDTO } from 'src/common/dto/mobile.dto';
 import { IsMobile } from 'src/common/validators/mobile.validator';
 import { Type } from 'class-transformer';
 
-class UserUpdateDTO {
+export class UserUpdateDTO {
 	@ApiProperty()
 	@IsBoolean()
 	@IsOptional()
