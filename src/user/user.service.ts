@@ -86,11 +86,11 @@ export class UserService {
 			user: toUserDto(user, [], roles, [], [], [])
 		};
 	}
-	async update(updateUserDto: UpdateUserDto, currentUser: User & { userId: string }) {
+	async update(updateUserDto: UpdateUserDto, userId: string) {
 		try {
 			const { preferences, mobile, ...toUpdateUserData } = updateUserDto;
 			if (preferences) {
-				await this._setUsersPreferences(preferences, currentUser.userId);
+				await this._setUsersPreferences(preferences, userId);
 			}
 			const payload = {
 				linkedin_url: toUpdateUserData.linkedinUrl,
@@ -100,15 +100,15 @@ export class UserService {
 				...(mobile?.number && { mobile: mobile.number, countryCode: mobile.countryCode })
 			};
 			const user = await this.userRepo.save({
-				id: currentUser.userId,
+				id: userId,
 				...payload
 			});
 			if (!user) {
 				throw new HttpException('User not found.', HttpStatus.BAD_REQUEST);
 			}
 
-			await this.cacheManager.del(currentUser.userId);
-			const userData = await this.findOne(currentUser.userId);
+			await this.cacheManager.del(userId);
+			const userData = await this.findOne(userId);
 			return {
 				message: 'User updated successfully',
 				user: userData

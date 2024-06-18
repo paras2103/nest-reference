@@ -40,7 +40,19 @@ export class UserController {
 		@GetCurrentUser() user
 	) {
 		const { url: imageUrl } = await this.s3Service.uploadFile(file, user.userId);
-		return this.userService.update({ imageUrl } as UpdateUserDto, user);
+		return this.userService.update({ imageUrl } as UpdateUserDto, user.userId);
+	}
+
+	@Post('internal-upload')
+	@UseGuards(AuthGuard('api-key'))
+	@UseInterceptors(FileInterceptor('file'))
+	async internalUploadFile(
+		@UploadedFile(fileValidation())
+		file,
+		userId: string
+	) {
+		const { url: imageUrl } = await this.s3Service.uploadFile(file, userId);
+		return this.userService.update({ imageUrl } as UpdateUserDto, userId);
 	}
 
 	@Public()
