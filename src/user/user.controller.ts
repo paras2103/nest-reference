@@ -27,6 +27,7 @@ export class UserController {
 		return this.userService.update(updateUserDto, user.userId);
 	}
 
+	@Public()
 	@Patch('bulk')
 	@UseGuards(AuthGuard('api-key'))
 	bulkUpdate(@Body() updateUserDto: BulkUpdateDTO) {
@@ -45,6 +46,7 @@ export class UserController {
 		return this.userService.update({ imageUrl } as UpdateUserDto, user.userId);
 	}
 
+	@Public()
 	@Post('upload/:id')
 	@UseGuards(AuthGuard('api-key'))
 	@UseInterceptors(FileInterceptor('file'))
