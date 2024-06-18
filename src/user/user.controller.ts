@@ -2,10 +2,11 @@ import { Body, Controller, Get, Param, Patch, Post, Query, UploadedFile, UseGuar
 import { AuthGuard } from '@nestjs/passport';
 import { FileInterceptor } from '@nestjs/platform-express';
 
-import { S3Service } from './../common/service/s3.service';
 import { GetCurrentUser, Public } from '../common/decorators';
 import { fileValidation } from '../common/utils';
+import { S3Service } from './../common/service/s3.service';
 
+import { BulkUpdateDTO } from './dto/bulk-update-user.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { FindUserListDto } from './dto/find-user-list.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -23,6 +24,11 @@ export class UserController {
 	@UseGuards(AuthGuard('jwt'))
 	update(@Body() updateUserDto: UpdateUserDto, @GetCurrentUser() user) {
 		return this.userService.update(updateUserDto, user);
+	}
+	@Patch('bulk')
+	@UseGuards(AuthGuard('api-key'))
+	bulkUpdate(@Body() updateUserDto: BulkUpdateDTO) {
+		return this.userService.bulkUpdate(updateUserDto);
 	}
 
 	@Post('upload')

@@ -23,12 +23,13 @@ export class UpdateUserDto {
 	@MinLength(1)
 	@IsOptional()
 	@MaxLength(250)
-	linkedin_url?: string;
+	@IsUrl()
+	linkedinUrl?: string;
 
 	@ApiProperty()
 	@MinLength(10)
 	@IsOptional()
-	affinity_api_key?: string;
+	affinityApiKey?: string;
 
 	@ApiProperty()
 	@IsOptional()

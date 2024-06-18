@@ -22,6 +22,7 @@ import { RedisCacheService } from '../common/service/redis-cache.service';
 import { Preference } from '../preference/entities/preference.entity';
 import { UsersPreferences } from '../preference/entities/users-preferences.entity';
 import { PreferenceService } from '../preference/preference.service';
+import { BulkUpdateDTO } from './dto/bulk-update-user.dto';
 
 @Injectable()
 export class UserService {
@@ -89,13 +90,18 @@ export class UserService {
 		try {
 			const { preferences, mobile, ...toUpdateUserData } = updateUserDto;
 			if (preferences) {
-				await this._setUsersPreferences(preferences, currentUser);
+				await this._setUsersPreferences(preferences, currentUser.userId);
 			}
-
+			const payload = {
+				linkedin_url: toUpdateUserData.linkedinUrl,
+				designation: toUpdateUserData.designation,
+				affinity_api_key: toUpdateUserData.affinityApiKey,
+				imageUrl: toUpdateUserData.imageUrl,
+				...(mobile?.number && { mobile: mobile.number, countryCode: mobile.countryCode })
+			};
 			const user = await this.userRepo.save({
 				id: currentUser.userId,
-				...(mobile?.number && { mobile: mobile.number, countryCode: mobile.countryCode }),
-				...toUpdateUserData
+				...payload
 			});
 			if (!user) {
 				throw new HttpException('User not found.', HttpStatus.BAD_REQUEST);
@@ -118,7 +124,49 @@ export class UserService {
 		}
 	}
 
-	private async _setUsersPreferences(preferences: Preference, currentUser: User & { userId: string }) {
+	async bulkUpdate(updateUserDto: BulkUpdateDTO) {
+		try {
+			for (const userDataToUpdate of updateUserDto.users) {
+				const { preferences, mobile, userId, ...toUpdateUserData } = userDataToUpdate;
+				if (preferences) {
+					await this._setUsersPreferences(preferences, userId);
+				}
+				const payload = {
+					linkedin_url: toUpdateUserData.linkedinUrl,
+					has_calendar_access: toUpdateUserData.hasCalendarAccess,
+					designation: toUpdateUserData.designation,
+					affinity_api_key: toUpdateUserData.affinityApiKey,
+					imageUrl: toUpdateUserData.imageUrl,
+					...(mobile?.number && { mobile: mobile.number, countryCode: mobile.countryCode })
+				};
+
+				const user = await this.userRepo.save({
+					id: userId,
+					...payload
+				});
+				if (!user) {
+					console.log('User id not found : ', userId);
+				}
+
+				await this.cacheManager.del(userId);
+				const userData = await this.findOne(userId);
+				return {
+					message: 'User updated successfully',
+					user: userData
+				};
+			}
+		} catch (error) {
+			if (error.status === 422) {
+				throw new HttpException(
+					{ error: error.response, message: 'Unprocessable entity', messages: [] },
+					HttpStatus.UNPROCESSABLE_ENTITY
+				);
+			}
+			throw new HttpException(error, HttpStatus.BAD_REQUEST);
+		}
+	}
+
+	private async _setUsersPreferences(preferences: Preference, userId: string) {
 		const dbPreferences = await this.preferencesRepo.find();
 		const dbPreferencesByKey = keyBy(dbPreferences, 'key');
 		const processedPreferences: [string, string | boolean][] = Object.entries(preferences);
@@ -130,7 +178,7 @@ export class UserService {
 		for (const [key, value] of processedPreferences) {
 			await this.usersPreferencesRepo.upsert(
 				{
-					userId: currentUser.userId,
+					userId,
 					key: dbPreferencesByKey[key],
 					value: value as string
 				},
