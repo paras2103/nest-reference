@@ -20,11 +20,13 @@ export class UserController {
 	create(@Body() createUserDto: CreateUserDto) {
 		return this.userService.create(createUserDto);
 	}
+
 	@Patch()
 	@UseGuards(AuthGuard('jwt'))
 	update(@Body() updateUserDto: UpdateUserDto, @GetCurrentUser() user) {
-		return this.userService.update(updateUserDto, user);
+		return this.userService.update(updateUserDto, user.userId);
 	}
+
 	@Patch('bulk')
 	@UseGuards(AuthGuard('api-key'))
 	bulkUpdate(@Body() updateUserDto: BulkUpdateDTO) {

@@ -93,9 +93,9 @@ export class UserService {
 				await this._setUsersPreferences(preferences, userId);
 			}
 			const payload = {
-				linkedin_url: toUpdateUserData.linkedinUrl,
+				linkedinUrl: toUpdateUserData.linkedinUrl,
 				designation: toUpdateUserData.designation,
-				affinity_api_key: toUpdateUserData.affinityApiKey,
+				affinityApiKey: toUpdateUserData.affinityApiKey,
 				imageUrl: toUpdateUserData.imageUrl,
 				...(mobile?.number && { mobile: mobile.number, countryCode: mobile.countryCode })
 			};
@@ -133,9 +133,9 @@ export class UserService {
 				}
 				const payload = {
 					linkedin_url: toUpdateUserData.linkedinUrl,
-					has_calendar_access: toUpdateUserData.hasCalendarAccess,
+					hasCalendarAccess: toUpdateUserData.hasCalendarAccess,
 					designation: toUpdateUserData.designation,
-					affinity_api_key: toUpdateUserData.affinityApiKey,
+					affinityApiKey: toUpdateUserData.affinityApiKey,
 					imageUrl: toUpdateUserData.imageUrl,
 					...(mobile?.number && { mobile: mobile.number, countryCode: mobile.countryCode })
 				};
@@ -149,11 +149,6 @@ export class UserService {
 				}
 
 				await this.cacheManager.del(userId);
-				const userData = await this.findOne(userId);
-				return {
-					message: 'User updated successfully',
-					user: userData
-				};
 			}
 		} catch (error) {
 			if (error.status === 422) {
