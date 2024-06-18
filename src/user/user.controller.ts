@@ -43,13 +43,13 @@ export class UserController {
 		return this.userService.update({ imageUrl } as UpdateUserDto, user.userId);
 	}
 
-	@Post('internal-upload')
+	@Post('upload/:id')
 	@UseGuards(AuthGuard('api-key'))
 	@UseInterceptors(FileInterceptor('file'))
 	async internalUploadFile(
 		@UploadedFile(fileValidation())
 		file,
-		userId: string
+		@Param('id') userId: string
 	) {
 		const { url: imageUrl } = await this.s3Service.uploadFile(file, userId);
 		return this.userService.update({ imageUrl } as UpdateUserDto, userId);
