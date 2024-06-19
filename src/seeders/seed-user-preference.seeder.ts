@@ -4,8 +4,8 @@ let preferences = [
 		key: 'team',
 		description: 'Team',
 		dataType: 'enum',
-		allowedValues: ['entry', 'growth'],
-		defaultValue: "'entry'"
+		allowedValues: ['early', 'growth'],
+		defaultValue: "'early'"
 	}
 ];
 
