@@ -24,7 +24,7 @@ export class UserController {
 	@Patch()
 	@UseGuards(AuthGuard('jwt'))
 	update(@Body() updateUserDto: UpdateUserDto, @GetCurrentUser() user) {
-		return this.userService.update(updateUserDto, user.userId);
+		return this.userService.update(updateUserDto, user);
 	}
 
 	@Public()
@@ -56,7 +56,7 @@ export class UserController {
 		@Param('id') userId: string
 	) {
 		const { url: imageUrl } = await this.s3Service.uploadFile(file, userId);
-		return this.userService.update({ imageUrl } as UpdateUserDto, userId);
+		return this.userService.update({ imageUrl } as UpdateUserDto, { userId });
 	}
 
 	@Public()
@@ -98,7 +98,7 @@ export class UserController {
 	@UseGuards(AuthGuard('jwt'))
 	@Get('/me')
 	findUserData(@GetCurrentUser() user: any) {
-		return this.userService.findOne(user.userId);
+		return this.userService.findOne(user.userId, true, { maskAffinityKey: true });
 	}
 
 	@Public()
