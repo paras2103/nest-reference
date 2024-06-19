@@ -43,7 +43,7 @@ export class UserController {
 		@GetCurrentUser() user
 	) {
 		const { url: imageUrl } = await this.s3Service.uploadFile(file, user.userId);
-		return this.userService.update({ imageUrl } as UpdateUserDto, user.userId);
+		return this.userService.update({ imageUrl } as UpdateUserDto, { userId: user.userId });
 	}
 
 	@Public()
