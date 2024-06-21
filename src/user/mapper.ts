@@ -4,6 +4,8 @@ import { ReportReportee } from './entities/reports-reportee.entity';
 import { UserDevice } from './entities/user-device.entity';
 import { UserRoleMapping } from './entities/user-role-mapping.entity';
 import { User } from './entities/user.entity';
+import { UsersPreferences } from '../preference/entities/users-preferences.entity';
+import { keyBy } from '../helpers/common.helper';
 
 export const toUserListDto = (users: User[]) => {
 	return users.map((user) => {
@@ -11,6 +13,8 @@ export const toUserListDto = (users: User[]) => {
 			userId: user.id,
 			name: user.name,
 			email: user.email,
+			mobile: user.mobile,
+			countryCode: user.countryCode,
 			organization: user.organization,
 			source: user.source,
 			linkedin_url: user.linkedin_url,
@@ -19,6 +23,8 @@ export const toUserListDto = (users: User[]) => {
 			googleId: user.googleId,
 			createdAt: user.createdAt,
 			archive: user.archive,
+			designation: user.designation,
+			hasCalendarAccess: user.hasCalendarAccess,
 			reportees: user.reporteeDetails.map((reportee) => {
 				return {
 					userId: reportee.reporteeUser.id,
@@ -42,7 +48,8 @@ export const toUserListDto = (users: User[]) => {
 				code: userRole.role.roleCode,
 				title: userRole.role.roleTitle
 			})),
-			hierarchy: user.hierarchy
+			hierarchy: user.hierarchy,
+			preferences: user.usersPreferences
 		};
 	});
 };
@@ -52,12 +59,15 @@ export const toUserDto = (
 	reportees: Reportee[],
 	userRoleMapping: UserRoleMapping[],
 	userDevices: UserDevice[],
-	reportReportees: ReportReportee[]
+	reportReportees: ReportReportee[],
+	preferences: UsersPreferences[]
 ) => {
 	const userDetails = {
 		userId: user.id,
 		name: user.name,
 		email: user.email,
+		mobile: user.mobile,
+		countryCode: user.countryCode,
 		organization: user.organization,
 		source: user.source,
 		linkedin_url: user.linkedin_url,
@@ -70,6 +80,8 @@ export const toUserDto = (
 		roleCodes: userRoleMapping.map((userRoleMapping) => {
 			return userRoleMapping.role.roleCode;
 		}),
+		designation: user.designation,
+		hasCalendarAccess: user.hasCalendarAccess,
 		reportees: reportees.map((reportee) => {
 			return {
 				userId: reportee.reporteeUser.id,
@@ -93,7 +105,8 @@ export const toUserDto = (
 				name: el.userReportee?.name,
 				email: el.userReportee?.email
 			};
-		})
+		}),
+		preferences: keyBy(preferences, 'key', 'value')
 	};
 
 	return userDetails;

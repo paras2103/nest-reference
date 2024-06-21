@@ -1,9 +1,11 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, UnprocessableEntityException } from '@nestjs/common';
+import { UpdateUserDto } from './dto/update-user.dto';
 
 import { InjectRepository } from '@nestjs/typeorm';
-import { Raw, Repository, In } from 'typeorm';
+import { In, Raw, Repository } from 'typeorm';
 
 import { CreateUserDto } from './dto/create-user.dto';
+import { FindUserListDto } from './dto/find-user-list.dto';
 
 import { Reportee } from './entities/reportee.entity';
 import { ReportReportee } from './entities/reports-reportee.entity';
@@ -13,10 +15,15 @@ import { UserGoogleToken } from './entities/user-google-token.entity';
 import { UserRoleMapping } from './entities/user-role-mapping.entity';
 import { User } from './entities/user.entity';
 
+import { keyBy } from '../helpers/common.helper';
 import { toUserDto, toUserListDto } from './mapper';
 
 import { RedisCacheService } from '../common/service/redis-cache.service';
-import { FindUserListDto } from './dto/find-user-list.dto';
+import { Preference } from '../preference/entities/preference.entity';
+import { UsersPreferences } from '../preference/entities/users-preferences.entity';
+import { PreferenceService } from '../preference/preference.service';
+import { UserUpdateDTO } from './dto/bulk-update-user.dto';
+import { maskString } from 'src/helpers/mask.helper';
 
 @Injectable()
 export class UserService {
@@ -35,7 +42,12 @@ export class UserService {
 		@InjectRepository(UserGoogleToken)
 		private userGoogleToken: Repository<UserGoogleToken>,
 		@InjectRepository(ReportReportee)
-		private userReportReporteesRepo: Repository<ReportReportee>
+		private userReportReporteesRepo: Repository<ReportReportee>,
+		@InjectRepository(UsersPreferences)
+		private usersPreferencesRepo: Repository<UsersPreferences>,
+		@InjectRepository(Preference)
+		private preferencesRepo: Repository<Preference>,
+		private readonly preferenceService: PreferenceService
 	) {}
 
 	async checkUserById(userId: string) {
@@ -72,12 +84,129 @@ export class UserService {
 
 		return {
 			message: 'User added successfully',
-			user: toUserDto(user, [], roles, [], [])
+			user: toUserDto(user, [], roles, [], [], [])
 		};
+	}
+	async update(updateUserDto: UpdateUserDto, userDTO: (User & { userId: string }) | { userId: string }) {
+		try {
+			const { userId } = userDTO;
+			const { preferences, mobile, ...toUpdateUserData } = updateUserDto;
+			if (preferences) {
+				await this._setUsersPreferences(preferences, userId);
+			}
+			const payload: {
+				hasCalendarAccess?: boolean;
+				imageUrl?: string;
+				designation?: string;
+				linkedin_url?: string;
+				affinity_api_key?: string;
+			} = {
+				linkedin_url: toUpdateUserData.linkedinUrl ?? undefined,
+				designation: toUpdateUserData.designation ?? undefined,
+				imageUrl: toUpdateUserData.imageUrl ?? undefined,
+				...(mobile?.number && { mobile: mobile.number, countryCode: mobile.countryCode })
+			};
+			if (toUpdateUserData.affinityApiKey) {
+				payload.affinity_api_key = Buffer.from(`:${toUpdateUserData.affinityApiKey}`).toString('base64');
+			}
+			const user = await this.userRepo.save({
+				id: userId,
+				...payload
+			});
+			if (!user) {
+				throw new HttpException('User not found.', HttpStatus.BAD_REQUEST);
+			}
+
+			await this.cacheManager.del(userId);
+			const userData = await this.findOne(userId, true, { maskAffinityKey: true });
+			return {
+				message: 'User updated successfully',
+				user: userData
+			};
+		} catch (error) {
+			if (error.status === 422) {
+				throw new HttpException(
+					{ error: error.response, message: 'Unprocessable entity', messages: [] },
+					HttpStatus.UNPROCESSABLE_ENTITY
+				);
+			}
+			throw new HttpException(error, HttpStatus.BAD_REQUEST);
+		}
+	}
+
+	async bulkUpdate(updateUserDto: UserUpdateDTO[]) {
+		try {
+			for (const userDataToUpdate of updateUserDto) {
+				const { preferences, mobile, userId, ...toUpdateUserData } = userDataToUpdate;
+				if (preferences) {
+					await this._setUsersPreferences(preferences, userId);
+				}
+				const payload: {
+					hasCalendarAccess?: boolean;
+					imageUrl?: string;
+					designation?: string;
+					linkedin_url?: string;
+					affinity_api_key?: string;
+				} = {
+					linkedin_url: toUpdateUserData.linkedinUrl ?? undefined,
+					hasCalendarAccess: toUpdateUserData.hasCalendarAccess ?? undefined,
+					designation: toUpdateUserData.designation ?? undefined,
+					imageUrl: toUpdateUserData.imageUrl ?? undefined,
+					...(mobile?.number && { mobile: mobile.number, countryCode: mobile.countryCode })
+				};
+				if (toUpdateUserData.affinityApiKey) {
+					payload.affinity_api_key = Buffer.from(`:${toUpdateUserData.affinityApiKey}`).toString('base64');
+				}
+				const user = await this.userRepo.save({
+					id: userId,
+					...payload
+				});
+				if (!user) {
+					console.log('User id not found : ', userId);
+				}
+
+				await this.cacheManager.del(userId);
+			}
+		} catch (error) {
+			if (error.status === 422) {
+				throw new HttpException(
+					{ error: error.response, message: 'Unprocessable entity', messages: [] },
+					HttpStatus.UNPROCESSABLE_ENTITY
+				);
+			}
+			throw new HttpException(error, HttpStatus.BAD_REQUEST);
+		}
+	}
+
+	private async _setUsersPreferences(preferences: Preference, userId: string) {
+		const dbPreferences = await this.preferencesRepo.find();
+		const dbPreferencesByKey = keyBy(dbPreferences, 'key');
+		const processedPreferences: [string, string | boolean][] = Object.entries(preferences);
+		const errorMessages = this.preferenceService.validate(dbPreferencesByKey, processedPreferences);
+
+		if (Object.keys(errorMessages).length > 0) {
+			throw new UnprocessableEntityException(errorMessages);
+		}
+		for (const [key, value] of processedPreferences) {
+			await this.usersPreferencesRepo.upsert(
+				{
+					userId,
+					key: dbPreferencesByKey[key],
+					value: value as string
+				},
+				['userId', 'key']
+			);
+		}
 	}
 
 	async find(query: FindUserListDto) {
-		const relations = ['reporteeDetails', 'reporteeDetails.reporteeUser', 'userReportReportees', 'userReportReportees.userReportee'];
+		const relations = [
+			'reporteeDetails',
+			'reporteeDetails.reporteeUser',
+			'userReportReportees',
+			'userReportReportees.userReportee',
+			'usersPreferences'
+		];
 		const whereQuery = query.roles
 			? {
 					archive: false,
@@ -101,16 +230,24 @@ export class UserService {
 
 	async findAll() {
 		const dbUsers = await this.userRepo.find({
-			relations: ['reporteeDetails', 'reporteeDetails.reporteeUser', 'userReportReportees', 'userReportReportees.userReportee']
+			relations: [
+				'reporteeDetails',
+				'reporteeDetails.reporteeUser',
+				'userReportReportees',
+				'userReportReportees.userReportee',
+				'usersPreferences.preference'
+			]
 		});
-
 		return toUserListDto(dbUsers);
 	}
 
-	async findOne(userId: string, cache = true) {
+	async findOne(userId: string, cache = true, optionalParams: { maskAffinityKey?: boolean } = {}) {
 		if (cache) {
 			const cacheUser = await this.cacheManager.get(userId);
 			if (cacheUser) {
+				if (optionalParams.maskAffinityKey) {
+					cacheUser.affinity_api_key = maskString(Buffer.from(cacheUser.affinity_api_key, 'base64').toString('ascii'));
+				}
 				return cacheUser;
 			}
 		}
@@ -130,18 +267,21 @@ export class UserService {
 			);
 		}
 
-		const [reporteeList, roles, devices, reportReportees] = await Promise.all([
+		const [reporteeList, roles, devices, reportReportees, preferences] = await Promise.all([
 			this.getReporteeList(dbUser.id),
 			this.getUserRole(dbUser.id),
 			this.getUserDevices(dbUser.id),
-			this.getUserReportReportees(dbUser.id)
+			this.getUserReportReportees(dbUser.id),
+			this.getUserPreferences(dbUser.id)
 		]);
-		const user = toUserDto(dbUser, reporteeList, roles, devices, reportReportees);
+		const user = toUserDto(dbUser, reporteeList, roles, devices, reportReportees, preferences);
 
 		const yearTTL = 365 * 24 * 60 * 60;
 		await this.cacheManager.set(user.userId, user, yearTTL);
 		await this.cacheManager.set(user.email, user, yearTTL);
-
+		if (optionalParams.maskAffinityKey) {
+			user.affinity_api_key = maskString(Buffer.from(user.affinity_api_key, 'base64').toString('ascii'));
+		}
 		return user;
 	}
 
@@ -229,6 +369,14 @@ export class UserService {
 				managerId: userId
 			},
 			relations: ['userReportee']
+		});
+	}
+
+	async getUserPreferences(userId: string) {
+		return this.usersPreferencesRepo.find({
+			where: {
+				userId
+			}
 		});
 	}
 
