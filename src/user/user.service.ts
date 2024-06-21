@@ -101,9 +101,9 @@ export class UserService {
 				linkedin_url?: string;
 				affinity_api_key?: string;
 			} = {
-				linkedin_url: toUpdateUserData.linkedinUrl,
-				designation: toUpdateUserData.designation,
-				imageUrl: toUpdateUserData.imageUrl,
+				linkedin_url: toUpdateUserData.linkedinUrl ?? undefined,
+				designation: toUpdateUserData.designation ?? undefined,
+				imageUrl: toUpdateUserData.imageUrl ?? undefined,
 				...(mobile?.number && { mobile: mobile.number, countryCode: mobile.countryCode })
 			};
 			if (toUpdateUserData.affinityApiKey) {
@@ -148,10 +148,10 @@ export class UserService {
 					linkedin_url?: string;
 					affinity_api_key?: string;
 				} = {
-					linkedin_url: toUpdateUserData.linkedinUrl,
-					hasCalendarAccess: toUpdateUserData.hasCalendarAccess,
-					designation: toUpdateUserData.designation,
-					imageUrl: toUpdateUserData.imageUrl,
+					linkedin_url: toUpdateUserData.linkedinUrl ?? undefined,
+					hasCalendarAccess: toUpdateUserData.hasCalendarAccess ?? undefined,
+					designation: toUpdateUserData.designation ?? undefined,
+					imageUrl: toUpdateUserData.imageUrl ?? undefined,
 					...(mobile?.number && { mobile: mobile.number, countryCode: mobile.countryCode })
 				};
 				if (toUpdateUserData.affinityApiKey) {
