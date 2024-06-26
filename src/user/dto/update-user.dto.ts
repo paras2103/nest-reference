@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsNotEmptyObject, IsObject, IsOptional, IsUrl, MaxLength, MinLength } from 'class-validator';
+import { IsNotEmpty, IsNotEmptyObject, IsObject, IsOptional, IsUrl, Matches, MaxLength, MinLength } from 'class-validator';
 import type { Preference } from 'src/preference/entities/preference.entity';
 import { Entity } from 'typeorm';
 
@@ -25,7 +25,9 @@ export class UpdateUserDto {
 	@MinLength(1)
 	@IsOptional()
 	@MaxLength(250)
-	@IsUrl()
+	@Matches(/^(https?:\/\/)?(www\.)?linkedin\.com\/in\/.+/, {
+		message: 'Please provide correct linkedin url'
+	})
 	@IsNotEmpty()
 	linkedinUrl?: string;
 
