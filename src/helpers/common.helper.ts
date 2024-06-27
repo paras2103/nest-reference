@@ -30,3 +30,49 @@ export function keyBy(dataArray: unknown[], keyField: string, valueField?: strin
 		}, {});
 	}
 }
+
+export const getValidPersonLinkedinUrl = function (str: string): {
+	isValid: boolean;
+	url: string;
+} {
+	let url;
+
+	if (!str) {
+		return {
+			isValid: false,
+			url: str
+		};
+	}
+
+	const isValidLinkedinUrl =
+		/(http(s)?:\/\/|www+\.|in+\.|)linkedin\.com\/(in\/[A-z0-9_-]+\/?|pub\/[A-z0-9_-]+\/[A-z0-9_-]+\/[A-z0-9_-]+\/[A-z0-9_-]+\/?)/g.test(
+			str
+		);
+
+	if (!isValidLinkedinUrl) {
+		return {
+			isValid: false,
+			url: str
+		};
+	}
+
+	if (!str.endsWith('/')) {
+		str += '/';
+	}
+
+	if (str.includes('linkedin.com/in/')) {
+		[, str] = str.split('/in/');
+		const index = str.indexOf('/');
+		const uniqueIndentifier = str.substring(0, index);
+		url = `https://www.linkedin.com/in/${uniqueIndentifier}/`;
+	} else if (str.includes('linkedin.com/pub/')) {
+		[, str] = str.split('/pub/');
+		const [uniqueIndentifier, id1, id2, id3] = str.split('/');
+		url = `https://www.linkedin.com/pub/${uniqueIndentifier}/${id1}/${id2}/${id3}/`;
+	}
+
+	return {
+		isValid: true,
+		url
+	};
+};
