@@ -4,6 +4,7 @@ import type { Preference } from 'src/preference/entities/preference.entity';
 import { Entity } from 'typeorm';
 
 import { MobileDTO } from 'src/common/dto/mobile.dto';
+import { IsValidLinkedinUrl } from 'src/common/validators/linkedin.validator';
 import { IsMobile } from 'src/common/validators/mobile.validator';
 
 @Entity()
@@ -25,7 +26,7 @@ export class UpdateUserDto {
 	@MinLength(1)
 	@IsOptional()
 	@MaxLength(250)
-	@IsUrl()
+	@IsValidLinkedinUrl({ message: 'Please provide a valid LinkedIn URL' })
 	@IsNotEmpty()
 	linkedinUrl?: string;
 

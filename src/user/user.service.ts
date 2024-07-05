@@ -211,7 +211,11 @@ export class UserService {
 			? {
 					archive: false,
 					userRoleMappings: {
-						role: { roleKey: In(query.roles) }
+						archive: false,
+						role: {
+							archive: false,
+							roleKey: In(query.roles)
+						}
 					}
 			  }
 			: { archive: false };
