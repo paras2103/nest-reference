@@ -7,3 +7,10 @@ export class GoogleRefreshTokenDto {
 	@IsNotEmpty()
 	token: string;
 }
+
+export class SalesforceRefreshTokenDto {
+	@ApiProperty()
+	@IsString()
+	@IsNotEmpty()
+	token: string;
+}

@@ -12,7 +12,7 @@ import { JwtPayload, Tokens } from './types';
 import { GoogleLoginDto } from './dto/google-login.dto';
 import { TokenDto } from './dto/token.dto';
 import { GoogleCodeLoginDto } from './dto/google-code-login.dto';
-import { GoogleRefreshTokenDto } from './dto/google-refresh-token.dto';
+import { GoogleRefreshTokenDto, SalesforceRefreshTokenDto } from './dto/google-refresh-token.dto';
 
 import { DeviceType } from '../user/entities/user-device.entity';
 import { SalesforceCodeLoginDto } from './dto/salesforce-code-login.dto';
@@ -183,10 +183,10 @@ export class AuthService {
 	async salesforceCodeLogin(salesforceCodeLoginDto: SalesforceCodeLoginDto): Promise<any> {
 		const { code, deviceToken, deviceType, codeVerifier } = salesforceCodeLoginDto;
 
-		const tokenData = await this.salesforceHelper.getSalesforceToken(code, codeVerifier);
+		const tokenData = await this.salesforceHelper.getToken(code, codeVerifier);
 		const { access_token, refresh_token } = tokenData;
 
-		const userInfo = await this.salesforceHelper.getSalesforceUserInfo(access_token);
+		const userInfo = await this.salesforceHelper.getUserInfo(access_token);
 		const { email } = userInfo;
 		const userByEmail = await this.userService.findOneByEmail(email, false);
 
@@ -235,6 +235,14 @@ export class AuthService {
 		await this.userService.updateUserGoogleToken(userId, credentials.access_token);
 		return {
 			googleTokens: credentials
+		};
+	}
+
+	async refreshSalesforceToken(salesforceRefreshTokenDto: SalesforceRefreshTokenDto, userId: string): Promise<any> {
+		const tokenData = await this.salesforceHelper.refreshToken(salesforceRefreshTokenDto.token);
+		await this.userService.updateUserGoogleToken(userId, tokenData.access_token);
+		return {
+			salesforceToken: tokenData
 		};
 	}
 
