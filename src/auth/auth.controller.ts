@@ -9,7 +9,7 @@ import { RefreshTokenGuard } from '../common/gaurd';
 import { GoogleLoginDto } from './dto/google-login.dto';
 import { TokenDto } from './dto/token.dto';
 import { GoogleCodeLoginDto } from './dto/google-code-login.dto';
-import { GoogleRefreshTokenDto } from './dto/google-refresh-token.dto';
+import { GoogleRefreshTokenDto, SalesforceRefreshTokenDto } from './dto/google-refresh-token.dto';
 import { SalesforceCodeLoginDto } from './dto/salesforce-code-login.dto';
 
 @Controller('auth')
@@ -89,6 +89,21 @@ export class AuthController {
 				HttpStatus.UNAUTHORIZED
 			);
 		});
+	}
+
+	@Post('salesforce/token/refresh')
+	async refreshSalesforceToken(@Body() salesforceRefreshTokenDto: SalesforceRefreshTokenDto, @GetCurrentUser() user) {
+		try {
+			return await this.authService.refreshSalesforceToken(salesforceRefreshTokenDto, user.userId);
+		} catch (error) {
+			console.log('error refreshToken:', error);
+			throw new HttpException(
+				{
+					message: error.message
+				},
+				HttpStatus.UNAUTHORIZED
+			);
+		}
 	}
 
 	@Public()
