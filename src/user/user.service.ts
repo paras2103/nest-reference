@@ -290,6 +290,8 @@ export class UserService {
 	}
 
 	async findOneByEmail(email: string, cache = true) {
+		email = email?.toLowerCase();
+
 		if (cache) {
 			const cacheUser = await this.cacheManager.get(email);
 			if (cacheUser) {
