@@ -102,13 +102,11 @@ export const toUserDto = (
 		reportReportees: reportReportees
 			?.filter((el) => !el.userReportee?.archive)
 			.map((el) => {
-				if (el.userReportee && !el.userReportee.archive) {
-					return {
-						id: el.reporteeId,
-						name: el.userReportee?.name,
-						email: el.userReportee?.email
-					};
-				}
+				return {
+					id: el.reporteeId,
+					name: el.userReportee?.name,
+					email: el.userReportee?.email
+				};
 			}),
 		preferences: keyBy(preferences, 'key', 'value')
 	};
