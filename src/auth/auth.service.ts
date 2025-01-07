@@ -195,7 +195,7 @@ export class AuthService {
 		}
 
 		const userDevice = await this.userService.findOrCreateUserDevice(userByEmail.userId, deviceToken, deviceType);
-		await this.userService.saveUserGoogleToken(userByEmail.userId, access_token, refresh_token);
+		const { id: salesforceTokenId } = await this.userService.saveUserSalesforceToken(userByEmail.userId, access_token, refresh_token);
 
 		const user = await this.userService.findOne(userByEmail.userId, false);
 
@@ -204,7 +204,8 @@ export class AuthService {
 			deviceId: userDevice.id,
 			email: user.email,
 			name: user.name,
-			roleCodes: user.roleCodes
+			roleCodes: user.roleCodes,
+			salesforceTokenId
 		};
 
 		const userTokens = await this.getTokens(payload);
@@ -302,9 +303,14 @@ export class AuthService {
 		await Promise.all([
 			this.cacheManager.del(tokenDto.token),
 			this.cacheManager.del(payload.sub),
-			this.cacheManager.del(payload.email),
-			this.userService.deleteUserGoogleToken(payload.sub)
+			this.cacheManager.del(payload.email)
 		]);
+
+		if (payload.salesforceTokenId) {
+			this.userService.deleteUserSalesforceToken(payload.salesforceTokenId);
+		} else {
+			this.userService.deleteUserGoogleToken(payload.sub);
+		}
 
 		return {
 			message: 'Logout successfully.'
