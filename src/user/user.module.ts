@@ -19,6 +19,7 @@ import { UsersPreferences } from '../preference/entities/users-preferences.entit
 import { S3Service } from '../common/service/s3.service';
 import { Preference } from '../preference/entities/preference.entity';
 import { PreferenceService } from '../preference/preference.service';
+import { UserSalesforceToken } from './entities/user-salesforce-token.entity';
 
 @Module({
 	imports: [
@@ -29,6 +30,7 @@ import { PreferenceService } from '../preference/preference.service';
 			UserRoleMapping,
 			UserDevice,
 			UserGoogleToken,
+			UserSalesforceToken,
 			ReportReportee,
 			UsersPreferences,
 			Preference

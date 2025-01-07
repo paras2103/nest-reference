@@ -14,6 +14,7 @@ import { UserDevice } from '../user/entities/user-device.entity';
 import { UserGoogleToken } from '../user/entities/user-google-token.entity';
 import { UsersPreferences } from './entities/users-preferences.entity';
 import { Preference } from './entities/preference.entity';
+import { UserSalesforceToken } from 'src/user/entities/user-salesforce-token.entity';
 
 @Module({
 	imports: [
@@ -25,6 +26,7 @@ import { Preference } from './entities/preference.entity';
 			UserRoleMapping,
 			UserDevice,
 			UserGoogleToken,
+			UserSalesforceToken,
 			ReportReportee,
 			UsersPreferences
 		]),
