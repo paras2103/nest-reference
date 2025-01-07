@@ -12,6 +12,7 @@ import { ReportReportee } from './entities/reports-reportee.entity';
 import { Role } from './entities/role.entity';
 import { UserDevice } from './entities/user-device.entity';
 import { UserGoogleToken } from './entities/user-google-token.entity';
+import { UserSalesforceToken } from './entities/user-salesforce-token.entity';
 import { UserRoleMapping } from './entities/user-role-mapping.entity';
 import { User } from './entities/user.entity';
 
@@ -41,6 +42,8 @@ export class UserService {
 		private userDeviceRepo: Repository<UserDevice>,
 		@InjectRepository(UserGoogleToken)
 		private userGoogleToken: Repository<UserGoogleToken>,
+		@InjectRepository(UserSalesforceToken)
+		private userSalesforceToken: Repository<UserSalesforceToken>,
 		@InjectRepository(ReportReportee)
 		private userReportReporteesRepo: Repository<ReportReportee>,
 		@InjectRepository(UsersPreferences)
@@ -440,6 +443,20 @@ export class UserService {
 	async deleteUserGoogleToken(userId: string) {
 		return this.userGoogleToken.delete({
 			userId
+		});
+	}
+
+	async deleteUserSalesforceToken(salesforceTokenId: string) {
+		return this.userSalesforceToken.delete({
+			id: salesforceTokenId
+		});
+	}
+
+	async saveUserSalesforceToken(userId: string, accessToken: string, refreshToken: string) {
+		return this.userSalesforceToken.save({
+			userId,
+			accessToken,
+			refreshToken
 		});
 	}
 }
