@@ -241,7 +241,7 @@ export class AuthService {
 
 	async refreshSalesforceToken(salesforceRefreshTokenDto: SalesforceRefreshTokenDto, userId: string): Promise<any> {
 		const tokenData = await this.salesforceHelper.refreshToken(salesforceRefreshTokenDto.token);
-		await this.userService.updateUserGoogleToken(userId, tokenData.access_token);
+		await this.userService.updateUserSalesforceToken(userId, tokenData.access_token);
 		return {
 			salesforceToken: tokenData
 		};
