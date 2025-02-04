@@ -459,4 +459,17 @@ export class UserService {
 			refreshToken
 		});
 	}
+
+	async updateUserSalesforceToken(userId: string, accessToken: string) {
+		const userSalesforceToken = await this.userSalesforceToken.findOne({
+			where: {
+				userId
+			}
+		});
+			
+		userSalesforceToken.accessToken = accessToken;
+		userSalesforceToken.updatedAt = new Date();
+
+		await this.userSalesforceToken.save(userSalesforceToken);
+	}
 }
