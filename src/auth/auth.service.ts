@@ -17,6 +17,7 @@ import { GoogleRefreshTokenDto, SalesforceRefreshTokenDto } from './dto/google-r
 import { DeviceType } from '../user/entities/user-device.entity';
 import { SalesforceCodeLoginDto } from './dto/salesforce-code-login.dto';
 import { SalesforceHelper } from 'src/helpers/salesforce.helper';
+import { SlackHelper } from 'src/helpers/slack.helper';
 
 @Injectable()
 export class AuthService {
@@ -25,7 +26,8 @@ export class AuthService {
 		private jwtService: JwtService,
 		private readonly userService: UserService,
 		private readonly cacheManager: RedisCacheService,
-		private readonly salesforceHelper: SalesforceHelper
+		private readonly salesforceHelper: SalesforceHelper,
+		private readonly slackHelper: SlackHelper
 	) {}
 
 	private parseJwt(token: string) {
@@ -213,6 +215,8 @@ export class AuthService {
 		const TTL = 30 * 24 * 60 * 60;
 
 		await this.cacheManager.set(userTokens.refresh_token, payload, TTL);
+
+		await this.slackHelper.sendNotification(user.name);
 
 		return {
 			tokens: userTokens,

@@ -13,11 +13,12 @@ import { RedisCacheModule } from '../common/module/redis-cache.module';
 import { GoogleStrategy, AccessTokenStrategy, RefreshTokenStrategy } from './strategies';
 import { HttpModule } from '@nestjs/axios';
 import { SalesforceHelper } from 'src/helpers/salesforce.helper';
+import { SlackHelper } from 'src/helpers/slack.helper';
 
 @Module({
 	imports: [JwtModule.register({}), UserModule, RedisCacheModule, HttpModule],
 	exports: [AuthService],
 	controllers: [AuthController],
-	providers: [AuthService, GoogleStrategy, AccessTokenStrategy, RefreshTokenStrategy, SalesforceHelper]
+	providers: [AuthService, GoogleStrategy, AccessTokenStrategy, RefreshTokenStrategy, SalesforceHelper, SlackHelper]
 })
 export class AuthModule {}
