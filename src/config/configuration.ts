@@ -41,5 +41,8 @@ export default () => ({
 		clientSecret: process.env.SALESFORCE_CLIENT_SECRET,
 		callbackUrl: process.env.SALESFORCE_CALLBACK_URL,
 		authTokenUrl: process.env.SALESFORCE_AUTH_TOKEN_URL
+	},
+	slack: {
+		webhookUrl: process.env.SLACK_WEBHOOK_URL
 	}
 });
