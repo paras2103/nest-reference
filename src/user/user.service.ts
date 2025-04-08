@@ -25,6 +25,8 @@ import { UsersPreferences } from '../preference/entities/users-preferences.entit
 import { PreferenceService } from '../preference/preference.service';
 import { UserUpdateDTO } from './dto/bulk-update-user.dto';
 import { maskString } from 'src/helpers/mask.helper';
+import { UserTeamMapping } from './entities/user-team.entity';
+import { Team } from './entities/team.entity';
 
 @Injectable()
 export class UserService {
@@ -50,7 +52,11 @@ export class UserService {
 		private usersPreferencesRepo: Repository<UsersPreferences>,
 		@InjectRepository(Preference)
 		private preferencesRepo: Repository<Preference>,
-		private readonly preferenceService: PreferenceService
+		private readonly preferenceService: PreferenceService,
+		@InjectRepository(Team)
+		private teamRepo: Repository<Team>,
+		@InjectRepository(UserTeamMapping)
+		private userTeamMappingRepo: Repository<UserTeamMapping>
 	) {}
 
 	async checkUserById(userId: string) {
@@ -87,7 +93,7 @@ export class UserService {
 
 		return {
 			message: 'User added successfully',
-			user: toUserDto(user, [], roles, [], [], [])
+			user: toUserDto(user, [], roles, [], [], [], [])
 		};
 	}
 	async update(updateUserDto: UpdateUserDto, userDTO: (User & { userId: string }) | { userId: string }) {
@@ -274,14 +280,15 @@ export class UserService {
 			);
 		}
 
-		const [reporteeList, roles, devices, reportReportees, preferences] = await Promise.all([
+		const [reporteeList, roles, devices, reportReportees, preferences, team] = await Promise.all([
 			this.getReporteeList(dbUser.id),
 			this.getUserRole(dbUser.id),
 			this.getUserDevices(dbUser.id),
 			this.getUserReportReportees(dbUser.id),
-			this.getUserPreferences(dbUser.id)
+			this.getUserPreferences(dbUser.id),
+			this.getUserTeam(dbUser.id)
 		]);
-		const user = toUserDto(dbUser, reporteeList, roles, devices, reportReportees, preferences);
+		const user = toUserDto(dbUser, reporteeList, roles, devices, reportReportees, preferences, team);
 
 		const yearTTL = 365 * 24 * 60 * 60;
 		await this.cacheManager.set(user.userId, user, yearTTL);
@@ -389,6 +396,15 @@ export class UserService {
 		});
 	}
 
+	async getUserTeam(userId: string) {
+		return this.userTeamMappingRepo.find({
+			where: {
+				userId
+			},
+			relations: ['team']
+		});
+	}
+
 	async findOrCreateUserDevice(userId: string, deviceToken: string, deviceType: string) {
 		const dbDevice = await this.userDeviceRepo.findOne({
 			where: {
@@ -466,7 +482,7 @@ export class UserService {
 				userId
 			}
 		});
-			
+
 		userSalesforceToken.accessToken = accessToken;
 		userSalesforceToken.updatedAt = new Date();
 

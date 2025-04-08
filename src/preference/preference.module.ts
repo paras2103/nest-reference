@@ -15,6 +15,8 @@ import { UserGoogleToken } from '../user/entities/user-google-token.entity';
 import { UsersPreferences } from './entities/users-preferences.entity';
 import { Preference } from './entities/preference.entity';
 import { UserSalesforceToken } from 'src/user/entities/user-salesforce-token.entity';
+import { Team } from 'src/user/entities/team.entity';
+import { UserTeamMapping } from 'src/user/entities/user-team.entity';
 
 @Module({
 	imports: [
@@ -28,7 +30,9 @@ import { UserSalesforceToken } from 'src/user/entities/user-salesforce-token.ent
 			UserGoogleToken,
 			UserSalesforceToken,
 			ReportReportee,
-			UsersPreferences
+			UsersPreferences,
+			Team,
+			UserTeamMapping
 		]),
 		RedisCacheModule
 	],
