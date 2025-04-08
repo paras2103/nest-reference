@@ -209,39 +209,38 @@ export class UserService {
 	}
 
 	async find(query: FindUserListDto) {
-		const relations = [
-			'reporteeDetails',
-			'reporteeDetails.reporteeUser',
-			'userReportReportees',
-			'userReportReportees.userReportee',
-			'usersPreferences'
-		];
-		const whereQuery: any = {};
+		const qb = this.userRepo
+			.createQueryBuilder('user')
+			.where('user.archive = false')
+			.leftJoinAndSelect('user.reporteeDetails', 'reporteeDetails')
+			.leftJoinAndSelect('reporteeDetails.reporteeUser', 'reporteeUser')
+			.leftJoinAndSelect('user.userReportReportees', 'userReportReportees')
+			.leftJoinAndSelect('userReportReportees.userReportee', 'userReportee')
+			.leftJoinAndSelect('user.usersPreferences', 'usersPreferences');
+
 		if (query.roles) {
-			whereQuery.userRoleMappings = {
-				archive: false,
-				role: {
-					archive: false,
-					roleKey: In(query.roles)
+			qb.innerJoinAndSelect('user.userRoleMappings', 'userRoleMappings', 'userRoleMappings.archive = false').innerJoinAndSelect(
+				'userRoleMappings.role',
+				'role',
+				'role.archive = false AND role.roleKey IN (:...roles)',
+				{
+					roles: query.roles
 				}
-			};
-			relations.push('userRoleMappings.role');
+			);
 		}
 
 		if (query.team) {
-			whereQuery.userTeamMappings = {
-				team: {
-					code: In(query.team)
+			qb.innerJoinAndSelect('user.userTeamMappings', 'userTeamMappings', 'userTeamMappings.deleted_at IS NULL').innerJoinAndSelect(
+				'userTeamMappings.team',
+				'team',
+				'team.code IN (:...teamCodes)',
+				{
+					teamCodes: query.team
 				}
-			};
-			relations.push('userTeamMappings.team');
+			);
 		}
 
-		const dbUsers = await this.userRepo.find({
-			where: whereQuery,
-			relations
-		});
-
+		const dbUsers = await qb.getMany();
 		return toUserListDto(dbUsers);
 	}
 
