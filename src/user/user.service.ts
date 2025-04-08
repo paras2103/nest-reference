@@ -216,21 +216,25 @@ export class UserService {
 			'userReportReportees.userReportee',
 			'usersPreferences'
 		];
-		const whereQuery = query.roles
-			? {
-					archive: false,
-					userRoleMappings: {
-						archive: false,
-						role: {
-							archive: false,
-							roleKey: In(query.roles)
-						}
-					}
-			  }
-			: { archive: false };
-
+		const whereQuery: any = {};
 		if (query.roles) {
+			whereQuery.userRoleMappings = {
+				archive: false,
+				role: {
+					archive: false,
+					roleKey: In(query.roles)
+				}
+			};
 			relations.push('userRoleMappings.role');
+		}
+
+		if (query.team) {
+			whereQuery.userTeamMappings = {
+				team: {
+					code: In(query.team)
+				}
+			};
+			relations.push('userTeamMappings.team');
 		}
 
 		const dbUsers = await this.userRepo.find({

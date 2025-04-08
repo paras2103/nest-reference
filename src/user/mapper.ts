@@ -49,6 +49,9 @@ export const toUserListDto = (users: User[]) => {
 				code: userRole.role.roleCode,
 				title: userRole.role.roleTitle
 			})),
+			team: user.userTeamMappings?.map((userTeam) => {
+				return userTeam.team.code;
+			}),
 			hierarchy: user.hierarchy,
 			preferences: user.usersPreferences
 		};
