@@ -58,7 +58,7 @@ export class UserService {
 		private teamRepo: Repository<Team>,
 		@InjectRepository(UserTeamMapping)
 		private userTeamMappingRepo: Repository<UserTeamMapping>,
-		private dataSource: DataSource,
+		private dataSource: DataSource
 	) {}
 
 	async checkUserById(userId: string) {
@@ -104,13 +104,11 @@ export class UserService {
 			};
 		} catch (error) {
 			await queryRunner.rollbackTransaction();
-			if (error.status === 422) {
+			if (error.status === 500) {
 				throw new HttpException(
-					{ error: error.response, message: 'Unprocessable entity', messages: [] },
+					{ error: error.response, message: 'Unprocessable entity. User creation failed.', messages: [] },
 					HttpStatus.UNPROCESSABLE_ENTITY
 				);
-			} else {
-				throw new HttpException({ message: 'User creation failed.' }, HttpStatus.INTERNAL_SERVER_ERROR );
 			}
 		} finally {
 			await queryRunner.release();
