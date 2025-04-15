@@ -83,10 +83,17 @@ export class UserService {
 	}
 
 	async create(createUserDto: CreateUserDto) {
-		const dbUser = await this.getUserByEmail(createUserDto.email);
-		if (dbUser) {
-			throw new HttpException('User already exists.', HttpStatus.BAD_REQUEST);
+		try {
+			const dbUser = await this.findOneByEmail(createUserDto.email, false);
+			if (dbUser) {
+				throw new HttpException('User already exists.', HttpStatus.CONFLICT);
+			}
+		} catch (error) {
+			if (error.status == 409) {
+				throw new HttpException('User already exists.', HttpStatus.CONFLICT);
+			}
 		}
+
 		const queryRunner = this.dataSource.createQueryRunner();
 
 		await queryRunner.connect();
@@ -95,8 +102,10 @@ export class UserService {
 			const user = this.userRepo.create(createUserDto);
 			await this.userRepo.save(user);
 
-			const roles = await this.createUserRole(user.id, createUserDto.roleCodes);
-			const teams = await this.createUserTeam(user.id, createUserDto.team);
+			const [roles, teams] = await Promise.all([
+				this.createUserRole(user.id, createUserDto.roleCodes),
+				this.createUserTeam(user.id, createUserDto.team)
+			]);
 			await queryRunner.commitTransaction();
 			return {
 				message: 'User added successfully',
