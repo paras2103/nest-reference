@@ -382,21 +382,6 @@ export class UserService {
 		return user;
 	}
 
-	async getUserByEmail(email: string) {
-		email = email?.toLowerCase();
-		const dbUser = await this.userRepo.findOne({
-			where: {
-				email,
-				archive: false
-			}
-		});
-		if (!dbUser) {
-			return null;
-		}
-		const user = await this.findOne(dbUser.id);
-		return user;
-	}
-
 	async findOneByEmail(email: string, cache = true) {
 		email = email?.toLowerCase();
 
