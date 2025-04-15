@@ -1,11 +1,14 @@
 // export class CreateUserDto {}
 
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsEnum, IsObject, IsOptional, MaxLength, MinLength } from 'class-validator';
+import { IsArray, IsEmail, IsEnum, IsIn, IsObject, IsOptional, MaxLength, MinLength } from 'class-validator';
 
 import { SourceType } from '../entities/user.entity';
 import { IsMobile } from 'src/common/validators/mobile.validator';
-import type { MobileDTO } from 'src/common/dto/mobile.dto';
+import { TEAM } from 'src/common/constants/team';
+import { JARVIS_ROLES } from 'src/common/constants/role';
+
+const VALID_ROLE_CODES = JARVIS_ROLES.map((role) => role.roleCode);
 
 export class CreateUserDto {
 	@ApiProperty()
@@ -52,4 +55,14 @@ export class CreateUserDto {
 	@MinLength(1)
 	@MaxLength(250)
 	designation: string;
+
+	@ApiProperty()
+	@IsArray()
+	@IsIn(VALID_ROLE_CODES, { each: true })
+	roleCodes?: number[];
+
+	@ApiProperty()
+	@IsArray()
+	@IsIn(Object.values(TEAM), { each: true })
+	team?: string[];
 }

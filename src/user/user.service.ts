@@ -27,6 +27,7 @@ import { UserUpdateDTO } from './dto/bulk-update-user.dto';
 import { maskString } from 'src/helpers/mask.helper';
 import { UserTeamMapping } from './entities/user-team.entity';
 import { Team } from './entities/team.entity';
+import { DataSource } from 'typeorm';
 
 @Injectable()
 export class UserService {
@@ -56,7 +57,8 @@ export class UserService {
 		@InjectRepository(Team)
 		private teamRepo: Repository<Team>,
 		@InjectRepository(UserTeamMapping)
-		private userTeamMappingRepo: Repository<UserTeamMapping>
+		private userTeamMappingRepo: Repository<UserTeamMapping>,
+		private dataSource: DataSource,
 	) {}
 
 	async checkUserById(userId: string) {
@@ -81,21 +83,92 @@ export class UserService {
 	}
 
 	async create(createUserDto: CreateUserDto) {
-		const dbUser = await this.findOneByEmail(createUserDto.email);
+		const dbUser = await this.getUserByEmail(createUserDto.email);
 		if (dbUser) {
 			throw new HttpException('User already exists.', HttpStatus.BAD_REQUEST);
 		}
+		const queryRunner = this.dataSource.createQueryRunner();
 
-		const user = this.userRepo.create(createUserDto);
-		await this.userRepo.save(user);
+		await queryRunner.connect();
+		await queryRunner.startTransaction();
+		try {
+			const user = this.userRepo.create(createUserDto);
+			await this.userRepo.save(user);
 
-		const roles = await this.getUserRole(user.id);
-
-		return {
-			message: 'User added successfully',
-			user: toUserDto(user, [], roles, [], [], [], [])
-		};
+			const roles = await this.createUserRole(user.id, createUserDto.roleCodes);
+			const teams = await this.createUserTeam(user.id, createUserDto.team);
+			await queryRunner.commitTransaction();
+			return {
+				message: 'User added successfully',
+				user: toUserDto(user, [], roles, [], [], [], teams)
+			};
+		} catch (error) {
+			await queryRunner.rollbackTransaction();
+			if (error.status === 422) {
+				throw new HttpException(
+					{ error: error.response, message: 'Unprocessable entity', messages: [] },
+					HttpStatus.UNPROCESSABLE_ENTITY
+				);
+			} else {
+				throw new HttpException({ message: 'User creation failed.' }, HttpStatus.INTERNAL_SERVER_ERROR );
+			}
+		} finally {
+			await queryRunner.release();
+		}
 	}
+
+	private async createUserTeam(userId: string, team: string[]) {
+		const userTeams = await this.teamRepo.find({
+			where: {
+				code: In(team)
+			}
+		});
+		if (!userTeams) {
+			throw new HttpException('Team not found.', HttpStatus.BAD_REQUEST);
+		}
+		const userTeamObj = userTeams.map((team) =>
+			this.userTeamMappingRepo.create({
+				userId,
+				teamId: team.id
+			})
+		);
+		await this.userTeamMappingRepo.save(userTeamObj);
+		const teams = this.userTeamMappingRepo.find({
+			where: {
+				userId
+			},
+			relations: ['team']
+		});
+		return teams;
+	}
+
+	private async createUserRole(userId: string, roleCodes: number[]) {
+		const userRoles = await this.roleRepo.find({
+			where: {
+				roleCode: In(roleCodes),
+				archive: false
+			}
+		});
+		if (!userRoles) {
+			throw new HttpException('Role not found.', HttpStatus.BAD_REQUEST);
+		}
+		const userRoleObj = userRoles.map((role) =>
+			this.userRoleMappingRepo.create({
+				userId,
+				roleId: role.id
+			})
+		);
+		await this.userRoleMappingRepo.save(userRoleObj);
+		const roles = this.userRoleMappingRepo.find({
+			where: {
+				userId,
+				archive: false
+			},
+			relations: ['role']
+		});
+		return roles;
+	}
+
 	async update(updateUserDto: UpdateUserDto, userDTO: (User & { userId: string }) | { userId: string }) {
 		try {
 			const { userId } = userDTO;
@@ -299,6 +372,21 @@ export class UserService {
 		if (optionalParams.maskAffinityKey) {
 			user.affinity_api_key = maskString(Buffer.from(user.affinity_api_key, 'base64').toString('ascii'));
 		}
+		return user;
+	}
+
+	async getUserByEmail(email: string) {
+		email = email?.toLowerCase();
+		const dbUser = await this.userRepo.findOne({
+			where: {
+				email,
+				archive: false
+			}
+		});
+		if (!dbUser) {
+			return null;
+		}
+		const user = await this.findOne(dbUser.id);
 		return user;
 	}
 
