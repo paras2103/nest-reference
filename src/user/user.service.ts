@@ -113,12 +113,10 @@ export class UserService {
 			};
 		} catch (error) {
 			await queryRunner.rollbackTransaction();
-			if (error.status === 500) {
-				throw new HttpException(
-					{ error: error.response, message: 'Unprocessable entity. User creation failed.', messages: [] },
-					HttpStatus.UNPROCESSABLE_ENTITY
-				);
-			}
+			throw new HttpException(
+				{ error: error.response, message: 'Unprocessable entity. User creation failed.', messages: [] },
+				HttpStatus.UNPROCESSABLE_ENTITY
+			);
 		} finally {
 			await queryRunner.release();
 		}

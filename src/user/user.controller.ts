@@ -16,6 +16,7 @@ import { UserService } from './user.service';
 export class UserController {
 	constructor(private readonly userService: UserService, private readonly s3Service: S3Service) {}
 
+	@Public()
 	@Post()
 	create(@Body() createUserDto: CreateUserDto) {
 		return this.userService.create(createUserDto);

@@ -23,6 +23,7 @@ export class CreateUserDto {
 	@ApiProperty()
 	@MinLength(0)
 	@MaxLength(500)
+	@IsOptional()
 	organization?: string;
 
 	@ApiProperty()
@@ -54,6 +55,7 @@ export class CreateUserDto {
 	@ApiProperty()
 	@MinLength(1)
 	@MaxLength(250)
+	@IsOptional()
 	designation: string;
 
 	@ApiProperty()
