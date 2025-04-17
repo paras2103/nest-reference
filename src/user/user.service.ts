@@ -27,6 +27,7 @@ import { UserUpdateDTO } from './dto/bulk-update-user.dto';
 import { maskString } from 'src/helpers/mask.helper';
 import { UserTeamMapping } from './entities/user-team.entity';
 import { Team } from './entities/team.entity';
+import { DataSource } from 'typeorm';
 
 @Injectable()
 export class UserService {
@@ -56,7 +57,8 @@ export class UserService {
 		@InjectRepository(Team)
 		private teamRepo: Repository<Team>,
 		@InjectRepository(UserTeamMapping)
-		private userTeamMappingRepo: Repository<UserTeamMapping>
+		private userTeamMappingRepo: Repository<UserTeamMapping>,
+		private dataSource: DataSource
 	) {}
 
 	async checkUserById(userId: string) {
@@ -81,21 +83,97 @@ export class UserService {
 	}
 
 	async create(createUserDto: CreateUserDto) {
-		const dbUser = await this.findOneByEmail(createUserDto.email);
-		if (dbUser) {
-			throw new HttpException('User already exists.', HttpStatus.BAD_REQUEST);
+		try {
+			const dbUser = await this.findOneByEmail(createUserDto.email, false);
+			if (dbUser) {
+				throw new HttpException('User already exists.', HttpStatus.CONFLICT);
+			}
+		} catch (error) {
+			if (error.status == 409) {
+				throw new HttpException('User already exists.', HttpStatus.CONFLICT);
+			}
 		}
 
-		const user = this.userRepo.create(createUserDto);
-		await this.userRepo.save(user);
+		const queryRunner = this.dataSource.createQueryRunner();
 
-		const roles = await this.getUserRole(user.id);
+		await queryRunner.connect();
+		await queryRunner.startTransaction();
+		try {
+			const user = this.userRepo.create(createUserDto);
+			await this.userRepo.save(user);
 
-		return {
-			message: 'User added successfully',
-			user: toUserDto(user, [], roles, [], [], [], [])
-		};
+			const [roles, teams] = await Promise.all([
+				this.createUserRole(user.id, createUserDto.roleCodes),
+				this.createUserTeam(user.id, createUserDto.team)
+			]);
+			await queryRunner.commitTransaction();
+			return {
+				message: 'User added successfully',
+				user: toUserDto(user, [], roles, [], [], [], teams)
+			};
+		} catch (error) {
+			await queryRunner.rollbackTransaction();
+			throw new HttpException(
+				{ error: error.response, message: 'Unprocessable entity. User creation failed.', messages: [] },
+				HttpStatus.UNPROCESSABLE_ENTITY
+			);
+		} finally {
+			await queryRunner.release();
+		}
 	}
+
+	private async createUserTeam(userId: string, team: string[]) {
+		const userTeams = await this.teamRepo.find({
+			where: {
+				code: In(team)
+			}
+		});
+		if (!userTeams) {
+			throw new HttpException('Team not found.', HttpStatus.BAD_REQUEST);
+		}
+		const userTeamObj = userTeams.map((team) =>
+			this.userTeamMappingRepo.create({
+				userId,
+				teamId: team.id
+			})
+		);
+		await this.userTeamMappingRepo.save(userTeamObj);
+		const teams = this.userTeamMappingRepo.find({
+			where: {
+				userId
+			},
+			relations: ['team']
+		});
+		return teams;
+	}
+
+	private async createUserRole(userId: string, roleCodes: number[]) {
+		const userRoles = await this.roleRepo.find({
+			where: {
+				roleCode: In(roleCodes),
+				archive: false
+			}
+		});
+		if (!userRoles) {
+			throw new HttpException('Role not found.', HttpStatus.BAD_REQUEST);
+		}
+		const userRoleObj = userRoles.map((role) =>
+			this.userRoleMappingRepo.create({
+				userId,
+				roleId: role.id
+			})
+		);
+		await this.userRoleMappingRepo.save(userRoleObj);
+		const roles = this.userRoleMappingRepo.find({
+			where: {
+				userId,
+				archive: false
+			},
+			relations: ['role']
+		});
+		return roles;
+	}
+
 	async update(updateUserDto: UpdateUserDto, userDTO: (User & { userId: string }) | { userId: string }) {
 		try {
 			const { userId } = userDTO;
