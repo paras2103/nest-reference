@@ -2,6 +2,7 @@
 
 import { ApiProperty } from '@nestjs/swagger';
 import { IsArray, IsEmail, IsEnum, IsIn, IsObject, IsOptional, MaxLength, MinLength } from 'class-validator';
+import { Transform } from 'class-transformer';
 
 import { SourceType } from '../entities/user.entity';
 import { IsMobile } from 'src/common/validators/mobile.validator';
@@ -65,6 +66,7 @@ export class CreateUserDto {
 
 	@ApiProperty()
 	@IsArray()
+	@Transform(({ value }) => (Array.isArray(value) && value.length ? value : ['in']))
 	@IsIn(Object.values(TEAM), { each: true })
 	team?: string[];
 }
