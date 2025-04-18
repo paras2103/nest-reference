@@ -20,6 +20,8 @@ import { S3Service } from '../common/service/s3.service';
 import { Preference } from '../preference/entities/preference.entity';
 import { PreferenceService } from '../preference/preference.service';
 import { UserSalesforceToken } from './entities/user-salesforce-token.entity';
+import { UserTeamMapping } from './entities/user-team.entity';
+import { Team } from './entities/team.entity';
 
 @Module({
 	imports: [
@@ -33,7 +35,9 @@ import { UserSalesforceToken } from './entities/user-salesforce-token.entity';
 			UserSalesforceToken,
 			ReportReportee,
 			UsersPreferences,
-			Preference
+			Preference,
+			Team,
+			UserTeamMapping
 		]),
 		RedisCacheModule
 	],

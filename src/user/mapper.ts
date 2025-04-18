@@ -6,6 +6,7 @@ import { UserRoleMapping } from './entities/user-role-mapping.entity';
 import { User } from './entities/user.entity';
 import { UsersPreferences } from '../preference/entities/users-preferences.entity';
 import { keyBy } from '../helpers/common.helper';
+import { UserTeamMapping } from './entities/user-team.entity';
 
 export const toUserListDto = (users: User[]) => {
 	return users.map((user) => {
@@ -48,6 +49,9 @@ export const toUserListDto = (users: User[]) => {
 				code: userRole.role.roleCode,
 				title: userRole.role.roleTitle
 			})),
+			team: user.userTeamMappings?.map((userTeam) => {
+				return userTeam.team.code;
+			}),
 			hierarchy: user.hierarchy,
 			preferences: user.usersPreferences
 		};
@@ -60,7 +64,8 @@ export const toUserDto = (
 	userRoleMapping: UserRoleMapping[],
 	userDevices: UserDevice[],
 	reportReportees: ReportReportee[],
-	preferences: UsersPreferences[]
+	preferences: UsersPreferences[],
+	userTeamMapping: UserTeamMapping[]
 ) => {
 	const userDetails = {
 		userId: user.id,
@@ -80,6 +85,7 @@ export const toUserDto = (
 		roleCodes: userRoleMapping.map((userRoleMapping) => {
 			return userRoleMapping.role.roleCode;
 		}),
+		team: userTeamMapping.length ? userTeamMapping.map((mapping) => mapping.team.code) : ['in'],
 		designation: user.designation,
 		hasCalendarAccess: user.hasCalendarAccess,
 		reportees: reportees.map((reportee) => {

@@ -6,3 +6,9 @@ export enum Role {
 	JARVIS_IM = 'JARVIS_IM',
 	JARVIS_ANALYST = 'JARVIS_ANALYST'
 }
+
+export enum Team {
+	US = 'us',
+	UK = 'uk',
+	INDIA = 'in'
+}
