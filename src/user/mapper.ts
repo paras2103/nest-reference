@@ -85,9 +85,7 @@ export const toUserDto = (
 		roleCodes: userRoleMapping.map((userRoleMapping) => {
 			return userRoleMapping.role.roleCode;
 		}),
-		team: userTeamMapping.map((userTeamMapping) => {
-			return userTeamMapping.team.code;
-		}),
+		team: userTeamMapping.length ? userTeamMapping.map((mapping) => mapping.team.code) : ['in'],
 		designation: user.designation,
 		hasCalendarAccess: user.hasCalendarAccess,
 		reportees: reportees.map((reportee) => {

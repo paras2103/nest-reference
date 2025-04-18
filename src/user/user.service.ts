@@ -27,7 +27,7 @@ import { UserUpdateDTO } from './dto/bulk-update-user.dto';
 import { maskString } from 'src/helpers/mask.helper';
 import { UserTeamMapping } from './entities/user-team.entity';
 import { Team } from './entities/team.entity';
-import { DataSource } from 'typeorm';
+import { DataSource, Brackets } from 'typeorm';
 
 @Injectable()
 export class UserService {
@@ -308,14 +308,19 @@ export class UserService {
 		}
 
 		if (query.team) {
-			qb.innerJoinAndSelect('user.userTeamMappings', 'userTeamMappings', 'userTeamMappings.deleted_at IS NULL').innerJoinAndSelect(
-				'userTeamMappings.team',
-				'team',
-				'team.code IN (:...teamCodes)',
-				{
-					teamCodes: query.team
-				}
-			);
+			qb.leftJoinAndSelect('user.userTeamMappings', 'userTeamMappings', 'userTeamMappings.deleted_at IS NULL')
+				.leftJoinAndSelect('userTeamMappings.team', 'team')
+				.andWhere(
+					new Brackets((qb) => {
+						qb.where('team.code IN (:...teamCodes)', { teamCodes: query.team }).orWhere(
+							'team.code IS NULL AND :includeIn = ANY(:teamCodes)',
+							{
+								includeIn: 'in',
+								teamCodes: query.team
+							}
+						);
+					})
+				);
 		}
 
 		const dbUsers = await qb.getMany();
