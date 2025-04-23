@@ -28,6 +28,7 @@ import { maskString } from 'src/helpers/mask.helper';
 import { UserTeamMapping } from './entities/user-team.entity';
 import { Team } from './entities/team.entity';
 import { DataSource, Brackets } from 'typeorm';
+import { OktaHelper } from 'src/helpers/okta.helper';
 
 @Injectable()
 export class UserService {
@@ -58,7 +59,8 @@ export class UserService {
 		private teamRepo: Repository<Team>,
 		@InjectRepository(UserTeamMapping)
 		private userTeamMappingRepo: Repository<UserTeamMapping>,
-		private dataSource: DataSource
+		private dataSource: DataSource,
+		private readonly oktaHelper: OktaHelper
 	) {}
 
 	async checkUserById(userId: string) {
@@ -99,6 +101,7 @@ export class UserService {
 		await queryRunner.connect();
 		await queryRunner.startTransaction();
 		try {
+			await this.oktaHelper.createUser(createUserDto.name, createUserDto.email, createUserDto.password);
 			const user = this.userRepo.create(createUserDto);
 			await this.userRepo.save(user);
 

@@ -17,6 +17,7 @@ import { Preference } from './entities/preference.entity';
 import { UserSalesforceToken } from 'src/user/entities/user-salesforce-token.entity';
 import { Team } from 'src/user/entities/team.entity';
 import { UserTeamMapping } from 'src/user/entities/user-team.entity';
+import { OktaHelper } from 'src/helpers/okta.helper';
 
 @Module({
 	imports: [
@@ -37,7 +38,7 @@ import { UserTeamMapping } from 'src/user/entities/user-team.entity';
 		RedisCacheModule
 	],
 	controllers: [PreferenceController],
-	providers: [PreferenceService, UserService, AccessTokenStrategy, HeaderApiKeyStrategy],
+	providers: [PreferenceService, UserService, AccessTokenStrategy, HeaderApiKeyStrategy, OktaHelper],
 	exports: [PreferenceService]
 })
 export class PreferenceModule {}

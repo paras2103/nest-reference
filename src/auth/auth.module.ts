@@ -1,8 +1,6 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 
-import { ConfigService } from '@nestjs/config';
-
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 
@@ -14,11 +12,23 @@ import { GoogleStrategy, AccessTokenStrategy, RefreshTokenStrategy } from './str
 import { HttpModule } from '@nestjs/axios';
 import { SalesforceHelper } from 'src/helpers/salesforce.helper';
 import { SlackHelper } from 'src/helpers/slack.helper';
+import { PassportModule } from '@nestjs/passport';
+import { OktaStrategy } from './strategies/okta.strategy';
+import { OktaHelper } from 'src/helpers/okta.helper';
 
 @Module({
-	imports: [JwtModule.register({}), UserModule, RedisCacheModule, HttpModule],
+	imports: [JwtModule.register({}), UserModule, RedisCacheModule, HttpModule, PassportModule],
 	exports: [AuthService],
 	controllers: [AuthController],
-	providers: [AuthService, GoogleStrategy, AccessTokenStrategy, RefreshTokenStrategy, SalesforceHelper, SlackHelper]
+	providers: [
+		AuthService,
+		GoogleStrategy,
+		AccessTokenStrategy,
+		RefreshTokenStrategy,
+		SalesforceHelper,
+		SlackHelper,
+		OktaHelper,
+		OktaStrategy
+	]
 })
 export class AuthModule {}

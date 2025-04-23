@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 
@@ -18,6 +18,8 @@ import { DeviceType } from '../user/entities/user-device.entity';
 import { SalesforceCodeLoginDto } from './dto/salesforce-code-login.dto';
 import { SalesforceHelper } from 'src/helpers/salesforce.helper';
 import { SlackHelper } from 'src/helpers/slack.helper';
+import axios from 'axios';
+import { OktaHelper } from 'src/helpers/okta.helper';
 
 @Injectable()
 export class AuthService {
@@ -27,6 +29,7 @@ export class AuthService {
 		private readonly userService: UserService,
 		private readonly cacheManager: RedisCacheService,
 		private readonly salesforceHelper: SalesforceHelper,
+		private readonly oktaHelper: OktaHelper,
 		private readonly slackHelper: SlackHelper
 	) {}
 
@@ -319,5 +322,33 @@ export class AuthService {
 		return {
 			message: 'Logout successfully.'
 		};
+	}
+
+	async handleOktaCallback(code: string) {
+		const oktaTokenData = await this.oktaHelper.getAccessToken(code);
+
+		return {
+			accessToken: oktaTokenData.access_token,
+			refreshToken: oktaTokenData.refresh_token,
+			idToken: oktaTokenData.id_token,
+			expiresIn: oktaTokenData.expires_in
+		};
+	}
+
+	async refreshOktaToken(refreshToken: string) {
+		return await this.oktaHelper.refreshToken(refreshToken);
+	}
+
+	async oktaLogout(accessToken: string) {
+		try {
+			await this.oktaHelper.revokeToken(accessToken);
+			return {
+				message: 'Logout successfully.'
+			};
+		} catch (error) {
+			// Handle errors, such as failed token revocation
+			console.error('Error during logout:', error.response ? error.response.data : error.message);
+			throw new HttpException('Error logging out', HttpStatus.UNPROCESSABLE_ENTITY);
+		}
 	}
 }
