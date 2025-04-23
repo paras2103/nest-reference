@@ -2,7 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
+import * as jwt from 'jsonwebtoken';
 import { URLSearchParams } from 'url';
+import axios from 'axios';
 
 @Injectable()
 export class SalesforceHelper {
@@ -71,5 +73,37 @@ export class SalesforceHelper {
 		const response = await firstValueFrom(this.httpService.get(`${authTokenUrl}/userinfo`, { headers }));
 
 		return response.data;
+	}
+
+	async getSalesforceAccessTokenByExchange(oktaToken: string): Promise<any> {
+		const privateKey = process.env.SALESFORCE_PRIVATE_KEY.replace(/\\n/g, '\n');
+		const decoded = jwt.decode(oktaToken);
+
+		const token = jwt.sign(
+			{
+				iss: process.env.SALESFORCE_CLIENT_ID,
+				sub: decoded.sub,
+				aud: process.env.SALESFORCE_AUDIENCE,
+				exp: Math.floor(Date.now() / 1000) + 300
+			},
+			privateKey,
+			{ algorithm: 'RS256' }
+		);
+
+		const form = new URLSearchParams();
+		form.append('grant_type', 'urn:ietf:params:oauth:grant-type:jwt-bearer');
+		form.append('assertion', token);
+
+		try {
+			const res = await axios.post(`${process.env.SALESFORCE_AUDIENCE}/services/oauth2/token`, form.toString(), {
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded'
+				}
+			});
+			return res.data;
+		} catch (error) {
+			console.error('Salesforce Token Exchange Error:', error.response?.data || error.message);
+			throw error;
+		}
 	}
 }

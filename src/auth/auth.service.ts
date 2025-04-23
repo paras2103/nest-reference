@@ -326,12 +326,14 @@ export class AuthService {
 
 	async handleOktaCallback(code: string) {
 		const oktaTokenData = await this.oktaHelper.getAccessToken(code);
+		const salesforceTokens = await this.salesforceHelper.getSalesforceAccessTokenByExchange(oktaTokenData.access_token);
 
 		return {
 			accessToken: oktaTokenData.access_token,
 			refreshToken: oktaTokenData.refresh_token,
 			idToken: oktaTokenData.id_token,
-			expiresIn: oktaTokenData.expires_in
+			expiresIn: oktaTokenData.expires_in,
+			salesforceTokens
 		};
 	}
 
