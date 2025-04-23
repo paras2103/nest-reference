@@ -18,7 +18,6 @@ import { DeviceType } from '../user/entities/user-device.entity';
 import { SalesforceCodeLoginDto } from './dto/salesforce-code-login.dto';
 import { SalesforceHelper } from 'src/helpers/salesforce.helper';
 import { SlackHelper } from 'src/helpers/slack.helper';
-import axios from 'axios';
 import { OktaHelper } from 'src/helpers/okta.helper';
 
 @Injectable()
@@ -348,7 +347,6 @@ export class AuthService {
 				message: 'Logout successfully.'
 			};
 		} catch (error) {
-			// Handle errors, such as failed token revocation
 			console.error('Error during logout:', error.response ? error.response.data : error.message);
 			throw new HttpException('Error logging out', HttpStatus.UNPROCESSABLE_ENTITY);
 		}

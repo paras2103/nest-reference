@@ -7,9 +7,9 @@ import { Public, GetCurrentUser, GetCurrentUserId } from '../common/decorators';
 import { RefreshTokenGuard } from '../common/gaurd';
 
 import { GoogleLoginDto } from './dto/google-login.dto';
-import { TokenDto } from './dto/token.dto';
+import { OktaTokenDto, TokenDto } from './dto/token.dto';
 import { GoogleCodeLoginDto } from './dto/google-code-login.dto';
-import { GoogleRefreshTokenDto, SalesforceRefreshTokenDto } from './dto/google-refresh-token.dto';
+import { GoogleRefreshTokenDto, OktaRefreshTokenDto, SalesforceRefreshTokenDto } from './dto/google-refresh-token.dto';
 import { SalesforceCodeLoginDto } from './dto/salesforce-code-login.dto';
 import { BadRequestError } from 'passport-headerapikey';
 
@@ -114,11 +114,9 @@ export class AuthController {
 		return this.authService.createAccessTokenFromRefreshToken(userId, user);
 	}
 
-	@Public()
-	// @UseGuards(RefreshTokenGuard)
-	@Post('/okta/refresh')
-	async oktaRefresh(@Body() { refreshToken }) {
-		return this.authService.refreshOktaToken(refreshToken);
+	@Post('/okta/token/refresh')
+	async oktaRefresh(@Body() oktaRefreshTokenDto: OktaRefreshTokenDto) {
+		return this.authService.refreshOktaToken(oktaRefreshTokenDto.token);
 	}
 
 	@Get('user-info')
@@ -134,8 +132,8 @@ export class AuthController {
 
 	@Public()
 	@Post('okta/logout')
-	Oktalogout(@Headers('authorization') authHeader: string) {
-		const token = authHeader?.replace('Bearer ', '');
+	oktaLogout(@Body() tokenDto: OktaTokenDto) {
+		const token = tokenDto.token;
 		return this.authService.oktaLogout(token);
 	}
 
@@ -151,7 +149,6 @@ export class AuthController {
 	@Get('okta/authorization/callback')
 	async callback(@Req() req, @Query() query) {
 		const { state, code } = query;
-		// Validate that the `state` matches the stored one
 		if (state !== req.session.state) {
 			console.error('State mismatch: Potential CSRF attack');
 			throw new BadRequestError('State mismatch: Potential CSRF attack');
@@ -160,9 +157,6 @@ export class AuthController {
 		// Proceed with exchanging the code for tokens
 		const tokens = await this.authService.handleOktaCallback(code);
 		req.session.tokens = tokens;
-		console.log('Tokens received:', tokens);
 		return tokens;
 	}
 }
-
-// rjH1^02y+7vm

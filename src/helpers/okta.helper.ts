@@ -58,7 +58,7 @@ export class OktaHelper {
 			`${process.env.OKTA_ISSUER}/v1/revoke`,
 			new URLSearchParams({
 				token: token,
-				token_type_hint: 'access_token'
+				token_type_hint: 'refresh_token'
 			}),
 			{
 				auth: {

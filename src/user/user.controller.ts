@@ -16,9 +16,8 @@ import { UserService } from './user.service';
 export class UserController {
 	constructor(private readonly userService: UserService, private readonly s3Service: S3Service) {}
 
-	// @UseGuards(AuthGuard('api-key'))
-	@Public()
 	@Post()
+	@UseGuards(AuthGuard('api-key'))
 	create(@Body() createUserDto: CreateUserDto) {
 		return this.userService.create(createUserDto);
 	}
@@ -100,6 +99,7 @@ export class UserController {
 	@UseGuards(AuthGuard('jwt'))
 	@Get('/me')
 	findUserData(@GetCurrentUser() user: any) {
+		console.log(user);
 		return this.userService.findOne(user.userId, true, { maskAffinityKey: true });
 	}
 

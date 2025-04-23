@@ -15,6 +15,7 @@ import { SlackHelper } from 'src/helpers/slack.helper';
 import { PassportModule } from '@nestjs/passport';
 import { OktaStrategy } from './strategies/okta.strategy';
 import { OktaHelper } from 'src/helpers/okta.helper';
+import { OktaJwtStrategy } from './strategies/okta-jwt.strategy';
 
 @Module({
 	imports: [JwtModule.register({}), UserModule, RedisCacheModule, HttpModule, PassportModule],
@@ -23,7 +24,8 @@ import { OktaHelper } from 'src/helpers/okta.helper';
 	providers: [
 		AuthService,
 		GoogleStrategy,
-		AccessTokenStrategy,
+		OktaJwtStrategy,
+		// AccessTokenStrategy,
 		RefreshTokenStrategy,
 		SalesforceHelper,
 		SlackHelper,
