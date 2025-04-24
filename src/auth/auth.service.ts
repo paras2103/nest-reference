@@ -327,6 +327,13 @@ export class AuthService {
 		const oktaTokenData = await this.oktaHelper.getAccessToken(code);
 		const salesforceTokens = await this.salesforceHelper.getSalesforceAccessTokenByExchange(oktaTokenData.access_token);
 		const user = await this.userService.findOneByEmail(salesforceTokens.email, false);
+		try {
+			await this.userService.saveUserSalesforceToken(user.userId, salesforceTokens.access_token, null);
+		} catch (err) {
+			console.log(err);
+			throw new HttpException('Unable to save salesforce token', HttpStatus.UNPROCESSABLE_ENTITY);
+		}
+
 		return {
 			accessToken: oktaTokenData.access_token,
 			refreshToken: oktaTokenData.refresh_token,
@@ -342,15 +349,28 @@ export class AuthService {
 		return await this.oktaHelper.refreshToken(refreshToken);
 	}
 
-	async oktaLogout(accessToken: string) {
+	async oktaLogout(payload: { accessToken: string; salesforceTokenId: string }) {
 		try {
-			await this.oktaHelper.revokeToken(accessToken);
+			await this.oktaHelper.revokeToken(payload.accessToken);
+			if (payload.salesforceTokenId) {
+				this.userService.deleteUserSalesforceToken(payload.salesforceTokenId);
+			}
 			return {
 				message: 'Logout successfully.'
 			};
 		} catch (error) {
 			console.error('Error during logout:', error.response ? error.response.data : error.message);
 			throw new HttpException('Error logging out', HttpStatus.UNPROCESSABLE_ENTITY);
+		}
+	}
+
+	async refreshSalesforceTokenByOktaToken(accessToken: string) {
+		try {
+			const salesforceTokens = await this.salesforceHelper.getSalesforceAccessTokenByExchange(accessToken);
+			return salesforceTokens;
+		} catch (err) {
+			console.log(err);
+			throw new HttpException('Unable to generate salesforce token', HttpStatus.UNPROCESSABLE_ENTITY);
 		}
 	}
 }

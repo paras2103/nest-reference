@@ -133,8 +133,8 @@ export class AuthController {
 	@Public()
 	@Post('okta/logout')
 	oktaLogout(@Body() tokenDto: OktaTokenDto) {
-		const token = tokenDto.token;
-		return this.authService.oktaLogout(token);
+		const accessToken = tokenDto.token;
+		return this.authService.oktaLogout({ accessToken, salesforceTokenId: tokenDto.salesforceTokenId });
 	}
 
 	@Public()
@@ -157,6 +157,13 @@ export class AuthController {
 		// Proceed with exchanging the code for tokens
 		const tokens = await this.authService.handleOktaCallback(code);
 		req.session.tokens = tokens;
+		return tokens;
+	}
+
+	@Get('okta/salesforce/refresh/token')
+	async refreshSalesforceTokenByOktaToken(@Req() req) {
+		const accessToken = req.headers['authorization'].split('Bearer ');
+		const tokens = await this.authService.refreshSalesforceTokenByOktaToken(accessToken[1]);
 		return tokens;
 	}
 }
