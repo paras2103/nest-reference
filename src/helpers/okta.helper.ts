@@ -29,7 +29,6 @@ export class OktaHelper {
 			);
 
 			const userId = createUserResponse.data.id;
-			console.log(`User created with ID: ${userId}`);
 
 			await axios.post(
 				`${process.env.OKTA_DOMAIN}/api/v1/apps/${process.env.OKTA_APP_ID}/users/${userId}`,
@@ -42,7 +41,6 @@ export class OktaHelper {
 				}
 			);
 
-			console.log('User successfully assigned to the application');
 			return createUserResponse.data;
 		} catch (error) {
 			console.error('Error creating or assigning user:', error.response ? error.response.data : error.message);

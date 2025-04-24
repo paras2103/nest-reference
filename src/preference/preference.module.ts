@@ -39,14 +39,7 @@ import { OktaJwtStrategy } from 'src/auth/strategies/okta-jwt.strategy';
 		RedisCacheModule
 	],
 	controllers: [PreferenceController],
-	providers: [
-		PreferenceService,
-		UserService,
-		OktaJwtStrategy,
-		// AccessTokenStrategy,
-		HeaderApiKeyStrategy,
-		OktaHelper
-	],
+	providers: [PreferenceService, UserService, OktaJwtStrategy, HeaderApiKeyStrategy, OktaHelper],
 	exports: [PreferenceService]
 })
 export class PreferenceModule {}

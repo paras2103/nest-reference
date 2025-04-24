@@ -21,16 +21,6 @@ import { OktaJwtStrategy } from './strategies/okta-jwt.strategy';
 	imports: [JwtModule.register({}), UserModule, RedisCacheModule, HttpModule, PassportModule],
 	exports: [AuthService],
 	controllers: [AuthController],
-	providers: [
-		AuthService,
-		GoogleStrategy,
-		OktaJwtStrategy,
-		// AccessTokenStrategy,
-		RefreshTokenStrategy,
-		SalesforceHelper,
-		SlackHelper,
-		OktaHelper,
-		OktaStrategy
-	]
+	providers: [AuthService, GoogleStrategy, OktaJwtStrategy, RefreshTokenStrategy, SalesforceHelper, SlackHelper, OktaHelper, OktaStrategy]
 })
 export class AuthModule {}

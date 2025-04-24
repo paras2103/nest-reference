@@ -28,8 +28,6 @@ export class OktaStrategy extends PassportStrategy(Strategy, 'okta') {
 	}
 
 	async validate(accessToken: string, refreshToken: string, profile: any, done: (error: any, user?: any) => void) {
-		console.log('Received access token:', accessToken);
-		console.log('Received profile:', profile);
 		done(null, { accessToken, refreshToken, profile });
 	}
 }

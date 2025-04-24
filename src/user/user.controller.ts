@@ -99,7 +99,6 @@ export class UserController {
 	@UseGuards(AuthGuard('jwt'))
 	@Get('/me')
 	findUserData(@GetCurrentUser() user: any) {
-		console.log(user);
 		return this.userService.findOne(user.userId, true, { maskAffinityKey: true });
 	}
 

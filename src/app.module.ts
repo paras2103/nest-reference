@@ -42,10 +42,6 @@ import { OktaJwtStrategy } from './auth/strategies/okta-jwt.strategy';
 			provide: APP_INTERCEPTOR,
 			useClass: ResponseTransformInterceptor
 		},
-		// {
-		// 	provide: APP_GUARD,
-		// 	useClass: AccessTokenGuard
-		// }
 		{
 			provide: APP_GUARD,
 			useClass: OktaAccessTokenGuard
