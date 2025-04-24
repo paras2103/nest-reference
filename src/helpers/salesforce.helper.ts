@@ -78,7 +78,6 @@ export class SalesforceHelper {
 	async getSalesforceAccessTokenByExchange(oktaToken: string): Promise<any> {
 		const privateKey = process.env.SALESFORCE_PRIVATE_KEY.replace(/\\n/g, '\n');
 		const decoded = jwt.decode(oktaToken);
-		console.log(decoded.sub + '.general');
 		const token = jwt.sign(
 			{
 				iss: process.env.SALESFORCE_CLIENT_ID,
@@ -100,6 +99,7 @@ export class SalesforceHelper {
 					'Content-Type': 'application/x-www-form-urlencoded'
 				}
 			});
+			res.data.email = decoded.sub;
 			return res.data;
 		} catch (error) {
 			console.error('Salesforce Token Exchange Error:', error.response?.data || error.message);
