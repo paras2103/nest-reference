@@ -13,7 +13,8 @@ import { UserModule } from './user/user.module';
 import configuration from './config/configuration';
 
 import { APP_GUARD } from '@nestjs/core';
-import { AccessTokenGuard } from './common/gaurd/access-token.guard';
+// import { AccessTokenGuard } from './common/gaurd/access-token.guard';
+import { OktaAccessTokenGuard } from './common/gaurd/okta-access-token.guard';
 
 import { config } from '../ormconfig';
 import { RedisCacheModule } from './common/module/redis-cache.module';
@@ -42,7 +43,7 @@ import { PreferenceModule } from './preference/preference.module';
 		},
 		{
 			provide: APP_GUARD,
-			useClass: AccessTokenGuard
+			useClass: OktaAccessTokenGuard
 		}
 	]
 })
