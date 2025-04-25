@@ -130,7 +130,6 @@ export class AuthController {
 		return this.authService.logout(tokenDto);
 	}
 
-	@Public()
 	@Post('okta/logout')
 	oktaLogout(@Body() tokenDto: OktaTokenDto) {
 		const accessToken = tokenDto.token;

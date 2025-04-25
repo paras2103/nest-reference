@@ -19,7 +19,6 @@ import { OktaAccessTokenGuard } from './common/gaurd/okta-access-token.guard';
 import { config } from '../ormconfig';
 import { RedisCacheModule } from './common/module/redis-cache.module';
 import { PreferenceModule } from './preference/preference.module';
-import { OktaJwtStrategy } from './auth/strategies/okta-jwt.strategy';
 
 @Module({
 	imports: [
