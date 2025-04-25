@@ -45,6 +45,10 @@ export class CreateUserDto {
 
 	@ApiProperty()
 	@IsOptional()
+	password?: string;
+
+	@ApiProperty()
+	@IsOptional()
 	imageUrl: string;
 
 	@ApiProperty()

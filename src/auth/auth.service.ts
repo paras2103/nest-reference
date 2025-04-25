@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 
@@ -18,6 +18,8 @@ import { DeviceType } from '../user/entities/user-device.entity';
 import { SalesforceCodeLoginDto } from './dto/salesforce-code-login.dto';
 import { SalesforceHelper } from 'src/helpers/salesforce.helper';
 import { SlackHelper } from 'src/helpers/slack.helper';
+import { OktaHelper } from 'src/helpers/okta.helper';
+import { OktaStrategy } from './strategies/okta.strategy';
 
 @Injectable()
 export class AuthService {
@@ -27,7 +29,9 @@ export class AuthService {
 		private readonly userService: UserService,
 		private readonly cacheManager: RedisCacheService,
 		private readonly salesforceHelper: SalesforceHelper,
-		private readonly slackHelper: SlackHelper
+		private readonly oktaHelper: OktaHelper,
+		private readonly slackHelper: SlackHelper,
+		private readonly oktaStrategy: OktaStrategy
 	) {}
 
 	private parseJwt(token: string) {
@@ -319,5 +323,60 @@ export class AuthService {
 		return {
 			message: 'Logout successfully.'
 		};
+	}
+
+	async handleOktaCallback(code: string, redirect_uri: string) {
+		const oktaTokenData = await this.oktaHelper.getAccessToken(code, redirect_uri);
+		const salesforceTokens = await this.salesforceHelper.getSalesforceAccessTokenByExchange(oktaTokenData.access_token);
+		const user = await this.userService.findOneByEmail(salesforceTokens.email, false);
+		try {
+			await this.userService.saveUserSalesforceToken(user.userId, salesforceTokens.access_token, null);
+		} catch (err) {
+			console.log(err);
+			throw new HttpException('Unable to save salesforce token', HttpStatus.UNPROCESSABLE_ENTITY);
+		}
+
+		return {
+			accessToken: oktaTokenData.access_token,
+			refreshToken: oktaTokenData.refresh_token,
+			idToken: oktaTokenData.id_token,
+			expiresIn: oktaTokenData.expires_in,
+			salesforceTokens,
+			userRoles: user.roleCodes,
+			user
+		};
+	}
+
+	async refreshOktaToken(refreshToken: string) {
+		return await this.oktaHelper.refreshToken(refreshToken);
+	}
+
+	async oktaLogout(payload: { accessToken: string; salesforceTokenId: string }) {
+		try {
+			await this.oktaHelper.revokeToken(payload.accessToken);
+			if (payload.salesforceTokenId) {
+				this.userService.deleteUserSalesforceToken(payload.salesforceTokenId);
+			}
+			return {
+				message: 'Logout successfully.'
+			};
+		} catch (error) {
+			console.error('Error during logout:', error.response ? error.response.data : error.message);
+			throw new HttpException('Error logging out', HttpStatus.UNPROCESSABLE_ENTITY);
+		}
+	}
+
+	async refreshSalesforceTokenByOktaToken(accessToken: string) {
+		try {
+			const salesforceTokens = await this.salesforceHelper.getSalesforceAccessTokenByExchange(accessToken);
+			return salesforceTokens;
+		} catch (err) {
+			console.log(err);
+			throw new HttpException('Unable to generate salesforce token', HttpStatus.UNPROCESSABLE_ENTITY);
+		}
+	}
+
+	async getOktaAuthUrl(req) {
+		return this.oktaStrategy.authenticate(req, {});
 	}
 }
