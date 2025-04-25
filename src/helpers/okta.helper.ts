@@ -82,16 +82,21 @@ export class OktaHelper {
 		return data;
 	}
 
-	async getAccessToken(code: string) {
+	async getAccessToken(code: string, redirect_uri: string) {
 		const params = new URLSearchParams({
 			grant_type: 'authorization_code',
 			code: code,
-			redirect_uri: process.env.OKTA_REDIRECT_URI,
+			redirect_uri,
 			client_id: process.env.OKTA_CLIENT_ID,
 			client_secret: process.env.OKTA_CLIENT_SECRET
 		});
-
-		const { data } = await axios.post(`${process.env.OKTA_ISSUER}/v1/token`, params);
-		return data;
+		console.log(params);
+		try {
+			const { data } = await axios.post(`${process.env.OKTA_ISSUER}/v1/token`, params);
+			return data;
+		} catch (err) {
+			console.log(err);
+			throw new HttpException('Failed to generate token', HttpStatus.UNPROCESSABLE_ENTITY);
+		}
 	}
 }

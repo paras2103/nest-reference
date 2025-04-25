@@ -139,23 +139,21 @@ export class AuthController {
 
 	@Public()
 	@Get('okta/login')
-	@UseGuards(AuthGuard('okta'))
-	login() {
-		// Initiates the Okta authentication process
-		// The actual redirection to Okta is handled by the guard
+	async login(@Req() req) {
+		if (!req.query.redirectUri) {
+			throw new HttpException('Redirect Uri is required', HttpStatus.BAD_REQUEST);
+		}
+
+		const authUrl = await this.authService.getOktaAuthUrl(req);
+		return { authUrl };
 	}
 
 	@Public()
 	@Get('okta/authorization/callback')
 	async callback(@Req() req, @Query() query) {
-		const { state, code } = query;
-		if (state !== req.session.state) {
-			console.error('State mismatch: Potential CSRF attack');
-			throw new BadRequestError('State mismatch: Potential CSRF attack');
-		}
-
+		const { code, redirect_uri } = query;
 		// Proceed with exchanging the code for tokens
-		const tokens = await this.authService.handleOktaCallback(code);
+		const tokens = await this.authService.handleOktaCallback(code, redirect_uri);
 		req.session.tokens = tokens;
 		return tokens;
 	}

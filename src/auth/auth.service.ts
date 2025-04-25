@@ -19,6 +19,7 @@ import { SalesforceCodeLoginDto } from './dto/salesforce-code-login.dto';
 import { SalesforceHelper } from 'src/helpers/salesforce.helper';
 import { SlackHelper } from 'src/helpers/slack.helper';
 import { OktaHelper } from 'src/helpers/okta.helper';
+import { OktaStrategy } from './strategies/okta.strategy';
 
 @Injectable()
 export class AuthService {
@@ -29,7 +30,8 @@ export class AuthService {
 		private readonly cacheManager: RedisCacheService,
 		private readonly salesforceHelper: SalesforceHelper,
 		private readonly oktaHelper: OktaHelper,
-		private readonly slackHelper: SlackHelper
+		private readonly slackHelper: SlackHelper,
+		private readonly oktaStrategy: OktaStrategy
 	) {}
 
 	private parseJwt(token: string) {
@@ -323,8 +325,8 @@ export class AuthService {
 		};
 	}
 
-	async handleOktaCallback(code: string) {
-		const oktaTokenData = await this.oktaHelper.getAccessToken(code);
+	async handleOktaCallback(code: string, redirect_uri: string) {
+		const oktaTokenData = await this.oktaHelper.getAccessToken(code, redirect_uri);
 		const salesforceTokens = await this.salesforceHelper.getSalesforceAccessTokenByExchange(oktaTokenData.access_token);
 		const user = await this.userService.findOneByEmail(salesforceTokens.email, false);
 		try {
@@ -372,5 +374,9 @@ export class AuthService {
 			console.log(err);
 			throw new HttpException('Unable to generate salesforce token', HttpStatus.UNPROCESSABLE_ENTITY);
 		}
+	}
+
+	async getOktaAuthUrl(req) {
+		return this.oktaStrategy.authenticate(req, {});
 	}
 }

@@ -1,6 +1,6 @@
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-oauth2';
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import * as uuid from 'uuid';
 import * as url from 'url';
 
@@ -21,10 +21,8 @@ export class OktaStrategy extends PassportStrategy(Strategy, 'okta') {
 	authenticate(req, options) {
 		const state = uuid.v4();
 		req.session.state = state;
-		console.log('Generated state:', state);
-		const authURL = `${process.env.OKTA_ISSUER}/v1/authorize?response_type=code&client_id=${process.env.OKTA_CLIENT_ID}&redirect_uri=${process.env.OKTA_REDIRECT_URI}&scope=openid%20profile%20email%20offline_access&state=${state}`;
-
-		this.redirect(authURL);
+		const authURL = `${process.env.OKTA_ISSUER}/v1/authorize?response_type=code&client_id=${process.env.OKTA_CLIENT_ID}&redirect_uri=${req.query.redirectUri}&scope=openid%20profile%20email%20offline_access&state=${state}`;
+		return authURL;
 	}
 
 	async validate(accessToken: string, refreshToken: string, profile: any, done: (error: any, user?: any) => void) {
