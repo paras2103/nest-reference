@@ -150,9 +150,9 @@ export class AuthController {
 	@Public()
 	@Get('okta/authorization/callback')
 	async callback(@Req() req, @Query() query) {
-		const { code, redirect_uri } = query;
+		const { code, redirectUri } = query;
 		// Proceed with exchanging the code for tokens
-		const tokens = await this.authService.handleOktaCallback(code, redirect_uri);
+		const tokens = await this.authService.handleOktaCallback(code, redirectUri);
 		req.session.tokens = tokens;
 		return tokens;
 	}

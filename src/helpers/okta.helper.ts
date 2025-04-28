@@ -90,7 +90,7 @@ export class OktaHelper {
 			client_id: process.env.OKTA_CLIENT_ID,
 			client_secret: process.env.OKTA_CLIENT_SECRET
 		});
-		console.log(params);
+
 		try {
 			const { data } = await axios.post(`${process.env.OKTA_ISSUER}/v1/token`, params);
 			return data;
