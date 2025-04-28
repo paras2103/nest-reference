@@ -329,8 +329,10 @@ export class AuthService {
 		const oktaTokenData = await this.oktaHelper.getAccessToken(code, redirect_uri);
 		const salesforceToken = await this.salesforceHelper.getSalesforceAccessTokenByExchange(oktaTokenData.access_token);
 		const user = await this.userService.findOneByEmail(salesforceToken.email, false);
+		let salesforceTokenId = null;
 		try {
-			await this.userService.saveUserSalesforceToken(user.userId, salesforceToken.access_token, null);
+			const { id } = await this.userService.saveUserSalesforceToken(user.userId, salesforceToken.access_token, null);
+			salesforceTokenId = id;
 		} catch (err) {
 			console.log(err);
 			throw new HttpException('Unable to save salesforce token', HttpStatus.UNPROCESSABLE_ENTITY);
@@ -341,6 +343,7 @@ export class AuthService {
 			refreshToken: oktaTokenData.refresh_token,
 			idToken: oktaTokenData.id_token,
 			expiresIn: oktaTokenData.expires_in,
+			salesforceTokenId,
 			salesforceToken,
 			userRoles: user.roleCodes,
 			user

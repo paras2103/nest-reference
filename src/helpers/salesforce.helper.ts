@@ -80,9 +80,9 @@ export class SalesforceHelper {
 		const decoded = jwt.decode(oktaToken);
 		const token = jwt.sign(
 			{
-				iss: process.env.SALESFORCE_CLIENT_ID,
+				iss: process.env.OKTA_SALESFORCE_CLIENT_ID,
 				sub: decoded.sub + '.general',
-				aud: process.env.SALESFORCE_AUDIENCE,
+				aud: process.env.OKTA_SALESFORCE_AUDIENCE,
 				exp: Math.floor(Date.now() / 1000) + 300
 			},
 			privateKey,
@@ -94,7 +94,7 @@ export class SalesforceHelper {
 		form.append('assertion', token);
 
 		try {
-			const res = await axios.post(`${process.env.SALESFORCE_AUDIENCE}/services/oauth2/token`, form.toString(), {
+			const res = await axios.post(`${process.env.OKTA_SALESFORCE_AUDIENCE}/services/oauth2/token`, form.toString(), {
 				headers: {
 					'Content-Type': 'application/x-www-form-urlencoded'
 				}
