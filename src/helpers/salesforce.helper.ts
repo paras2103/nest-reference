@@ -78,10 +78,15 @@ export class SalesforceHelper {
 	async getSalesforceAccessTokenByExchange(oktaToken: string): Promise<any> {
 		const privateKey = process.env.SALESFORCE_PRIVATE_KEY.replace(/\\n/g, '\n');
 		const decoded = jwt.decode(oktaToken);
+		let subPostfix = '.general';
+		if (decoded.sub != 'poi@accel.com') {
+			subPostfix = '.accel.general';
+		}
+
 		const token = jwt.sign(
 			{
 				iss: process.env.OKTA_SALESFORCE_CLIENT_ID,
-				sub: decoded.sub + '.general',
+				sub: decoded.sub + subPostfix,
 				aud: process.env.OKTA_SALESFORCE_AUDIENCE,
 				exp: Math.floor(Date.now() / 1000) + 300
 			},
