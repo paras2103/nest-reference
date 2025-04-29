@@ -14,3 +14,10 @@ export class SalesforceRefreshTokenDto {
 	@IsNotEmpty()
 	token: string;
 }
+
+export class OktaRefreshTokenDto {
+	@ApiProperty()
+	@IsString()
+	@IsNotEmpty()
+	token: string;
+}

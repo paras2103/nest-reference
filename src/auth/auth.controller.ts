@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Req, Res, UseGuards, HttpCode, HttpStatus, Body, HttpException } from '@nestjs/common';
+import { Controller, Get, Post, Req, Res, UseGuards, Query, HttpStatus, Headers, Body, HttpException } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthGuard } from '@nestjs/passport';
 
@@ -7,10 +7,11 @@ import { Public, GetCurrentUser, GetCurrentUserId } from '../common/decorators';
 import { RefreshTokenGuard } from '../common/gaurd';
 
 import { GoogleLoginDto } from './dto/google-login.dto';
-import { TokenDto } from './dto/token.dto';
+import { OktaTokenDto, TokenDto } from './dto/token.dto';
 import { GoogleCodeLoginDto } from './dto/google-code-login.dto';
-import { GoogleRefreshTokenDto, SalesforceRefreshTokenDto } from './dto/google-refresh-token.dto';
+import { GoogleRefreshTokenDto, OktaRefreshTokenDto, SalesforceRefreshTokenDto } from './dto/google-refresh-token.dto';
 import { SalesforceCodeLoginDto } from './dto/salesforce-code-login.dto';
+import { BadRequestError } from 'passport-headerapikey';
 
 @Controller('auth')
 export class AuthController {
@@ -113,6 +114,11 @@ export class AuthController {
 		return this.authService.createAccessTokenFromRefreshToken(userId, user);
 	}
 
+	@Post('/okta/token/refresh')
+	async oktaRefresh(@Body() oktaRefreshTokenDto: OktaRefreshTokenDto) {
+		return this.authService.refreshOktaToken(oktaRefreshTokenDto.token);
+	}
+
 	@Get('user-info')
 	getUserInfo(@GetCurrentUser() user) {
 		return user;
@@ -122,5 +128,39 @@ export class AuthController {
 	@Post('logout')
 	logout(@Body() tokenDto: TokenDto) {
 		return this.authService.logout(tokenDto);
+	}
+
+	@Post('okta/logout')
+	oktaLogout(@Body() tokenDto: OktaTokenDto) {
+		const accessToken = tokenDto.token;
+		return this.authService.oktaLogout({ accessToken, salesforceTokenId: tokenDto.salesforceTokenId });
+	}
+
+	@Public()
+	@Get('okta/login')
+	async login(@Req() req) {
+		if (!req.query.redirectUri) {
+			throw new HttpException('Redirect Uri is required', HttpStatus.BAD_REQUEST);
+		}
+
+		const authUrl = await this.authService.getOktaAuthUrl(req);
+		return { authUrl };
+	}
+
+	@Public()
+	@Get('okta/authorization/callback')
+	async callback(@Req() req, @Query() query) {
+		const { code, redirectUri } = query;
+		// Proceed with exchanging the code for tokens
+		const tokens = await this.authService.handleOktaCallback(code, redirectUri);
+		req.session.tokens = tokens;
+		return tokens;
+	}
+
+	@Get('okta/salesforce/refresh/token')
+	async refreshSalesforceTokenByOktaToken(@Req() req) {
+		const accessToken = req.headers['authorization'].split('Bearer ');
+		const tokens = await this.authService.refreshSalesforceTokenByOktaToken(accessToken[1]);
+		return tokens;
 	}
 }
