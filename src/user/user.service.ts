@@ -2,7 +2,7 @@ import { HttpException, HttpStatus, Injectable, UnprocessableEntityException } f
 import { UpdateUserDto } from './dto/update-user.dto';
 
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Raw, Repository } from 'typeorm';
+import { In, Raw, Repository, IsNull } from 'typeorm';
 
 import { CreateUserDto } from './dto/create-user.dto';
 import { FindUserListDto } from './dto/find-user-list.dto';
@@ -573,5 +573,15 @@ export class UserService {
 		userSalesforceToken.updatedAt = new Date();
 
 		await this.userSalesforceToken.save(userSalesforceToken);
+	}
+
+	async getReporteesList(userId: string) {
+		return this.userReportReporteesRepo.find({
+			where: {
+				managerId: userId,
+				deletedAt: IsNull()
+			},
+			relations: ['userReportee']
+		});
 	}
 }
