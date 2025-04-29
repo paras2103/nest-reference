@@ -82,7 +82,7 @@ export class SalesforceHelper {
 		if (decoded.sub != 'poi@accel.com') {
 			subPostfix = '.accel.general';
 		}
-		console.log(decoded.sub + subPostfix);
+
 		const token = jwt.sign(
 			{
 				iss: process.env.OKTA_SALESFORCE_CLIENT_ID,
