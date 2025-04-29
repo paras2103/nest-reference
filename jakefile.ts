@@ -238,3 +238,93 @@ task('remove_hierarchy', { async: true }, async () => {
 		console.log(e);
 	}
 });
+
+desc('im and analyst mapping as report reportee');
+task('create_im_analyst_mapping_report_reportee', { async: true }, async () => {
+	await config();
+
+	const imToAnalystEmailMapping = {
+		'mahendran@accel.com': ['nnandan@accel.com'],
+		'prashanth@accel.com': ['vananthakrishnan@accel.com'],
+		'subrata@accel.com': ['emalhotra@accel.com'],
+		'anand@accel.com': ['pgoenka@accel.com'],
+		'shekhar@accel.com': ['rganapathy@accel.com', 'nramesh@accel.com'],
+		'prayank@accel.com': ['cjain@accel.com'],
+		'barath@accel.com': ['asaxena@accel.com'],
+		'abhinav@accel.com': [],
+		'pagarwal@accel.com': [],
+		'rparekh@accel.com': ['skhatri@accel.com'],
+		'rgarg@accel.com': ['ywadhwa@accel.com']
+	};
+
+	const db = await dataSource.initialize();
+
+	try {
+		// Archive existing data
+		await db.manager.query(`
+			UPDATE report_reportee
+			SET deleted_at = NOW()
+			WHERE deleted_at IS NULL
+		`);
+		console.log('Archived existing data');
+		console.log('New mapping process start');
+
+		const query = `SELECT id, email FROM users`;
+		const userData = await db.manager.query(query);
+
+		// email -> userId mapping
+		const emailToIdMap = {};
+		userData.forEach((user) => {
+			emailToIdMap[user.email.toLowerCase()] = user.id;
+		});
+
+		const reporteeData = [];
+
+		for (const [imEmail, analystEmails] of Object.entries(imToAnalystEmailMapping)) {
+			try {
+				const imId = emailToIdMap[imEmail.toLowerCase()];
+
+				if (!imId) {
+					console.warn(`IM not found for email: ${imEmail}`);
+					continue;
+				}
+
+				for (const analystEmail of analystEmails) {
+					try {
+						const analystId = emailToIdMap[analystEmail.toLowerCase()];
+
+						if (!analystId) {
+							console.warn(`Analyst not found for email: ${analystEmail}`);
+							continue;
+						}
+
+						reporteeData.push({
+							id: uuid.v4(),
+							managerId: imId,
+							reporteeId: analystId,
+							createdAt: new Date(),
+							updatedAt: new Date()
+						});
+					} catch (error) {
+						console.error(`Error processing analyst email ${analystEmail}:`, error);
+					}
+				}
+			} catch (error) {
+				console.error(`Error processing IM ${imEmail}:`, error);
+			}
+		}
+
+		if (reporteeData.length > 0) {
+			await db.manager.save(reporteeData.map((record) => db.manager.create('report_reportee', record)));
+		} else {
+			console.log('No mappings to insert.');
+		}
+		console.log('New mapping process end');
+	} catch (error) {
+		console.error('Error while creating mappings:', error);
+	} finally {
+		await db.destroy();
+	}
+
+	complete();
+});
