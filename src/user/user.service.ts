@@ -463,7 +463,8 @@ export class UserService {
 	async getUserReportReportees(userId: string) {
 		return this.userReportReporteesRepo.find({
 			where: {
-				managerId: userId
+				managerId: userId,
+				deletedAt: IsNull()
 			},
 			relations: ['userReportee']
 		});
@@ -568,15 +569,5 @@ export class UserService {
 		userSalesforceToken.updatedAt = new Date();
 
 		await this.userSalesforceToken.save(userSalesforceToken);
-	}
-
-	async getReporteesList(userId: string) {
-		return this.userReportReporteesRepo.find({
-			where: {
-				managerId: userId,
-				deletedAt: IsNull()
-			},
-			relations: ['userReportee']
-		});
 	}
 }

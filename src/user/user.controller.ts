@@ -108,11 +108,4 @@ export class UserController {
 	findOne(@Param('id') id: string) {
 		return this.userService.findOne(id);
 	}
-
-	@Public()
-	@UseGuards(AuthGuard('api-key'))
-	@Get('/:id/reportees')
-	findUserReportees(@Param('id') id: string) {
-		return this.userService.getReporteesList(id);
-	}
 }
