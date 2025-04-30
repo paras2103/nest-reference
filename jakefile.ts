@@ -271,8 +271,8 @@ task('create_im_analyst_mapping_report_reportee', { async: true }, async () => {
 		// Collect all unique emails from keys and values
 		const uniqueEmails = new Set<string>();
 		for (const [imEmail, analystEmails] of Object.entries(imToAnalystEmailMapping)) {
-			uniqueEmails.add(imEmail.toLowerCase());
-			analystEmails.forEach((email) => uniqueEmails.add(email.toLowerCase()));
+			uniqueEmails.add(imEmail);
+			analystEmails.forEach((email) => uniqueEmails.add(email));
 		}
 
 		// Fetch only required users
@@ -291,8 +291,8 @@ task('create_im_analyst_mapping_report_reportee', { async: true }, async () => {
 		const reporteeRecords = [];
 		const flattenedMappings = Object.entries(imToAnalystEmailMapping).flatMap(([imEmail, analystEmails]) =>
 			analystEmails.map((analystEmail) => ({
-				managerEmail: imEmail.toLowerCase(),
-				reporteeEmail: analystEmail.toLowerCase()
+				managerEmail: imEmail,
+				reporteeEmail: analystEmail
 			}))
 		);
 
