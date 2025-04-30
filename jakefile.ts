@@ -4,6 +4,7 @@ import { Client } from 'pg';
 import { dataSource } from './ormconfig';
 import { UserRoleMapping } from './src/user/entities/user-role-mapping.entity';
 import * as uuid from 'uuid';
+import { In, IsNull } from 'typeorm';
 
 config();
 
@@ -242,8 +243,9 @@ task('remove_hierarchy', { async: true }, async () => {
 desc('im and analyst mapping as report reportee');
 task('create_im_analyst_mapping_report_reportee', { async: true }, async () => {
 	await config();
+	const db = await dataSource.initialize();
 
-	const imToAnalystEmailMapping = {
+	const imToAnalystEmailMapping: Record<string, string[]> = {
 		'mahendran@accel.com': ['nnandan@accel.com'],
 		'prashanth@accel.com': ['vananthakrishnan@accel.com'],
 		'subrata@accel.com': ['emalhotra@accel.com'],
@@ -257,69 +259,73 @@ task('create_im_analyst_mapping_report_reportee', { async: true }, async () => {
 		'rgarg@accel.com': ['ywadhwa@accel.com']
 	};
 
-	const db = await dataSource.initialize();
-
 	try {
+		const userRepo = db.getRepository('users');
+		const reporteeRepo = db.getRepository('report_reportee');
+
 		// Archive existing data
-		await db.manager.query(`
-			UPDATE report_reportee
-			SET deleted_at = NOW()
-			WHERE deleted_at IS NULL
-		`);
+		await reporteeRepo.update({ deletedAt: IsNull() }, { deletedAt: new Date() });
 		console.log('Archived existing data');
 		console.log('New mapping process start');
 
-		const query = `SELECT id, email FROM users`;
-		const userData = await db.manager.query(query);
+		// Collect all unique emails from keys and values
+		const uniqueEmails = new Set<string>();
+		for (const [imEmail, analystEmails] of Object.entries(imToAnalystEmailMapping)) {
+			uniqueEmails.add(imEmail.toLowerCase());
+			analystEmails.forEach((email) => uniqueEmails.add(email.toLowerCase()));
+		}
 
-		// email -> userId mapping
-		const emailToIdMap = {};
-		userData.forEach((user) => {
-			emailToIdMap[user.email.toLowerCase()] = user.id;
+		// Fetch only required users
+		const users = await userRepo.find({
+			where: {
+				email: In([...uniqueEmails])
+			},
+			select: ['id', 'email']
 		});
 
-		const reporteeData = [];
+		const emailToIdMap = new Map<string, string>();
+		users.forEach((user) => {
+			emailToIdMap.set(user.email.toLowerCase(), user.id);
+		});
 
-		for (const [imEmail, analystEmails] of Object.entries(imToAnalystEmailMapping)) {
-			try {
-				const imId = emailToIdMap[imEmail.toLowerCase()];
+		const reporteeRecords = [];
+		const flattenedMappings = Object.entries(imToAnalystEmailMapping).flatMap(([imEmail, analystEmails]) =>
+			analystEmails.map((analystEmail) => ({
+				managerEmail: imEmail.toLowerCase(),
+				reporteeEmail: analystEmail.toLowerCase()
+			}))
+		);
 
-				if (!imId) {
-					console.warn(`IM not found for email: ${imEmail}`);
-					continue;
-				}
+		// Now process all flattened pairs in one loop
+		for (const { managerEmail, reporteeEmail } of flattenedMappings) {
+			const managerId = emailToIdMap.get(managerEmail);
+			const reporteeId = emailToIdMap.get(reporteeEmail);
 
-				for (const analystEmail of analystEmails) {
-					try {
-						const analystId = emailToIdMap[analystEmail.toLowerCase()];
-
-						if (!analystId) {
-							console.warn(`Analyst not found for email: ${analystEmail}`);
-							continue;
-						}
-
-						reporteeData.push({
-							id: uuid.v4(),
-							managerId: imId,
-							reporteeId: analystId,
-							createdAt: new Date(),
-							updatedAt: new Date()
-						});
-					} catch (error) {
-						console.error(`Error processing analyst email ${analystEmail}:`, error);
-					}
-				}
-			} catch (error) {
-				console.error(`Error processing IM ${imEmail}:`, error);
+			if (!managerId) {
+				console.warn(`Manager not found for email: ${managerEmail}`);
+				continue;
 			}
+
+			if (!reporteeId) {
+				console.warn(`Analyst not found for email: ${reporteeEmail}`);
+				continue;
+			}
+
+			reporteeRecords.push({
+				id: uuid.v4(),
+				managerId,
+				reporteeId,
+				createdAt: new Date(),
+				updatedAt: new Date()
+			});
 		}
 
-		if (reporteeData.length > 0) {
-			await db.manager.save(reporteeData.map((record) => db.manager.create('report_reportee', record)));
-		} else {
+		if (!reporteeRecords.length) {
 			console.log('No mappings to insert.');
 		}
-		console.log('New mapping process end');
+
+		await reporteeRepo.save(reporteeRecords);
+		console.log('New mappings inserted');
 	} catch (error) {
 		console.error('Error while creating mappings:', error);
 	} finally {
