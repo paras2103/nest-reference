@@ -308,11 +308,8 @@ task('create_im_analyst_mapping_report_reportee', { async: true }, async () => {
 			}
 
 			reporteeRecords.push({
-				id: uuid.v4(),
 				managerId,
-				reporteeId,
-				createdAt: new Date(),
-				updatedAt: new Date()
+				reporteeId
 			});
 		}
 
