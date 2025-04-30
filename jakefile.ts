@@ -301,13 +301,9 @@ task('create_im_analyst_mapping_report_reportee', { async: true }, async () => {
 			const managerId = emailToIdMap.get(managerEmail);
 			const reporteeId = emailToIdMap.get(reporteeEmail);
 
-			if (!managerId) {
-				console.warn(`Manager not found for email: ${managerEmail}`);
-				continue;
-			}
-
-			if (!reporteeId) {
-				console.warn(`Analyst not found for email: ${reporteeEmail}`);
+			if (!managerId || !reporteeId) {
+				const text = !managerId ? `Manager not found for email: ${managerEmail}` : `Reportee not found for email: ${reporteeEmail}`;
+				console.warn(text);
 				continue;
 			}
 
