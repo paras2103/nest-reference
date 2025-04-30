@@ -296,7 +296,7 @@ task('create_im_analyst_mapping_report_reportee', { async: true }, async () => {
 			}))
 		);
 
-		// Now process all flattened pairs in one loop
+		// process all flattened pairs in a loop
 		for (const { managerEmail, reporteeEmail } of flattenedMappings) {
 			const managerId = emailToIdMap.get(managerEmail);
 			const reporteeId = emailToIdMap.get(reporteeEmail);
