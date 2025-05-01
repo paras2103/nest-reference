@@ -4,6 +4,7 @@ import { Client } from 'pg';
 import { dataSource } from './ormconfig';
 import { UserRoleMapping } from './src/user/entities/user-role-mapping.entity';
 import * as uuid from 'uuid';
+import { In, IsNull } from 'typeorm';
 
 config();
 
@@ -237,4 +238,92 @@ task('remove_hierarchy', { async: true }, async () => {
 	} catch (e) {
 		console.log(e);
 	}
+});
+
+desc('im and analyst mapping as report reportee');
+task('create_im_analyst_mapping_report_reportee', { async: true }, async () => {
+	await config();
+	const db = await dataSource.initialize();
+
+	const imToAnalystEmailMapping: Record<string, string[]> = {
+		'mahendran@accel.com': ['nnandan@accel.com'],
+		'prashanth@accel.com': ['vananthakrishnan@accel.com'],
+		'subrata@accel.com': ['emalhotra@accel.com'],
+		'anand@accel.com': ['pgoenka@accel.com'],
+		'shekhar@accel.com': ['rganapathy@accel.com', 'nramesh@accel.com'],
+		'prayank@accel.com': ['cjain@accel.com'],
+		'barath@accel.com': ['asaxena@accel.com'],
+		'abhinav@accel.com': [],
+		'pagarwal@accel.com': [],
+		'rparekh@accel.com': ['skhatri@accel.com'],
+		'rgarg@accel.com': ['ywadhwa@accel.com']
+	};
+
+	try {
+		const userRepo = db.getRepository('users');
+		const reporteeRepo = db.getRepository('report_reportee');
+
+		// Archive existing data
+		await reporteeRepo.update({ deletedAt: IsNull() }, { deletedAt: new Date() });
+		console.log('Archived existing data');
+		console.log('New mapping process start');
+
+		// Collect all unique emails from keys and values
+		const uniqueEmails = new Set<string>();
+		for (const [imEmail, analystEmails] of Object.entries(imToAnalystEmailMapping)) {
+			uniqueEmails.add(imEmail);
+			analystEmails.forEach((email) => uniqueEmails.add(email));
+		}
+
+		// Fetch only required users
+		const users = await userRepo.find({
+			where: {
+				email: In([...uniqueEmails])
+			},
+			select: ['id', 'email']
+		});
+
+		const emailToIdMap = new Map<string, string>();
+		users.forEach((user) => {
+			emailToIdMap.set(user.email.toLowerCase(), user.id);
+		});
+
+		const reporteeRecords = [];
+		const flattenedMappings = Object.entries(imToAnalystEmailMapping).flatMap(([imEmail, analystEmails]) =>
+			analystEmails.map((analystEmail) => ({
+				managerEmail: imEmail,
+				reporteeEmail: analystEmail
+			}))
+		);
+
+		// process all flattened pairs in a loop
+		for (const { managerEmail, reporteeEmail } of flattenedMappings) {
+			const managerId = emailToIdMap.get(managerEmail);
+			const reporteeId = emailToIdMap.get(reporteeEmail);
+
+			if (!managerId || !reporteeId) {
+				const text = !managerId ? `Manager not found for email: ${managerEmail}` : `Reportee not found for email: ${reporteeEmail}`;
+				console.warn(text);
+				continue;
+			}
+
+			reporteeRecords.push({
+				managerId,
+				reporteeId
+			});
+		}
+
+		if (!reporteeRecords.length) {
+			console.log('No mappings to insert.');
+		}
+
+		await reporteeRepo.save(reporteeRecords);
+		console.log('New mappings inserted');
+	} catch (error) {
+		console.error('Error while creating mappings:', error);
+	} finally {
+		await db.destroy();
+	}
+
+	complete();
 });
