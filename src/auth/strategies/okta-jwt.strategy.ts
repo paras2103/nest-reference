@@ -17,7 +17,7 @@ export class OktaJwtStrategy extends PassportStrategy(Strategy, 'jwt') {
 				jwksUri: `${process.env.OKTA_ISSUER}/v1/keys`
 			}),
 			jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-			issuer: process.env.OKTA_ISSUER,
+			issuer: process.env.OKTA_DOMAIN,
 			algorithms: ['RS256']
 		});
 	}
