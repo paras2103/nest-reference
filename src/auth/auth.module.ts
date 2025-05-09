@@ -16,11 +16,12 @@ import { PassportModule } from '@nestjs/passport';
 import { OktaStrategy } from './strategies/okta.strategy';
 import { OktaHelper } from 'src/helpers/okta.helper';
 import { OktaJwtStrategy } from './strategies/okta-jwt.strategy';
+import { RefreshTokenGuard } from 'src/common/gaurd';
 
 @Module({
 	imports: [JwtModule.register({}), UserModule, RedisCacheModule, HttpModule, PassportModule],
 	exports: [AuthService],
 	controllers: [AuthController],
-	providers: [AuthService, GoogleStrategy, OktaJwtStrategy, RefreshTokenStrategy, SalesforceHelper, SlackHelper, OktaHelper, OktaStrategy]
+	providers: [AuthService, GoogleStrategy, OktaJwtStrategy, RefreshTokenGuard, SalesforceHelper, SlackHelper, OktaHelper, OktaStrategy]
 })
 export class AuthModule {}
