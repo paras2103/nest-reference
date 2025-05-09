@@ -338,6 +338,8 @@ export class AuthService {
 			throw new HttpException('Unable to save salesforce token', HttpStatus.UNPROCESSABLE_ENTITY);
 		}
 
+		await this.slackHelper.sendNotification(user.name);
+
 		return {
 			accessToken: oktaTokenData.access_token,
 			refreshToken: oktaTokenData.refresh_token,
