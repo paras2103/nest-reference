@@ -75,9 +75,14 @@ export class SalesforceHelper {
 		return response.data;
 	}
 
-	async getSalesforceAccessTokenByExchange(oktaToken: string): Promise<any> {
+	async getSalesforceAccessTokenByExchange(oktaToken: string, email: string): Promise<any> {
 		const privateKey = process.env.SALESFORCE_PRIVATE_KEY.replace(/\\n/g, '\n');
-		const decoded = jwt.decode(oktaToken);
+		let decoded: any = {};
+		if (oktaToken) {
+			decoded = jwt.decode(oktaToken);
+		} else if (email) {
+			decoded.sub = email;
+		}
 		let subPostfix = '';
 		if (process.env.NODE_ENV !== 'production') {
 			subPostfix = '.general';

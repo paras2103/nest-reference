@@ -163,4 +163,10 @@ export class AuthController {
 		const tokens = await this.authService.refreshSalesforceTokenByOktaToken(accessToken[1]);
 		return tokens;
 	}
+
+	@Public()
+	@Get('salesforce/token')
+	async getSalesforceCredByEmail(@Query('email') email: string) {
+		return this.authService.getSalesforceCredByEmail(email);
+	}
 }
