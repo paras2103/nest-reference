@@ -165,6 +165,7 @@ export class AuthController {
 	}
 
 	@Public()
+	@UseGuards(AuthGuard('api-key'))
 	@Get('salesforce/token')
 	async getSalesforceCredByEmail(@Query('email') email: string) {
 		return this.authService.getSalesforceCredByEmail(email);
