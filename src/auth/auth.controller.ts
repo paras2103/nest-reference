@@ -11,7 +11,6 @@ import { OktaTokenDto, TokenDto } from './dto/token.dto';
 import { GoogleCodeLoginDto } from './dto/google-code-login.dto';
 import { GoogleRefreshTokenDto, OktaRefreshTokenDto, SalesforceRefreshTokenDto } from './dto/google-refresh-token.dto';
 import { SalesforceCodeLoginDto } from './dto/salesforce-code-login.dto';
-import { BadRequestError } from 'passport-headerapikey';
 
 @Controller('auth')
 export class AuthController {
@@ -114,6 +113,7 @@ export class AuthController {
 		return this.authService.createAccessTokenFromRefreshToken(userId, user);
 	}
 
+	@Public()
 	@Post('/okta/token/refresh')
 	async oktaRefresh(@Body() oktaRefreshTokenDto: OktaRefreshTokenDto) {
 		return this.authService.refreshOktaToken(oktaRefreshTokenDto.token);
