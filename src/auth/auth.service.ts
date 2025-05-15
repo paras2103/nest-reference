@@ -327,7 +327,7 @@ export class AuthService {
 
 	async handleOktaCallback(code: string, redirect_uri: string) {
 		const oktaTokenData = await this.oktaHelper.getAccessToken(code, redirect_uri);
-		const salesforceToken = await this.salesforceHelper.getSalesforceAccessTokenByExchange(oktaTokenData.access_token);
+		const salesforceToken = await this.salesforceHelper.getSalesforceAccessTokenByExchange(oktaTokenData.access_token, null);
 		const user = await this.userService.findOneByEmail(salesforceToken.email, false);
 		let salesforceTokenId = null;
 		try {
@@ -373,7 +373,7 @@ export class AuthService {
 
 	async refreshSalesforceTokenByOktaToken(accessToken: string) {
 		try {
-			const salesforceTokens = await this.salesforceHelper.getSalesforceAccessTokenByExchange(accessToken);
+			const salesforceTokens = await this.salesforceHelper.getSalesforceAccessTokenByExchange(accessToken, null);
 			return salesforceTokens;
 		} catch (err) {
 			console.log(err);
@@ -383,5 +383,15 @@ export class AuthService {
 
 	async getOktaAuthUrl(req) {
 		return this.oktaStrategy.authenticate(req, {});
+	}
+
+	async getSalesforceCredByEmail(email: string) {
+		const user = await this.userService.findOneByEmail(email, false);
+		if (!user) {
+			throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+		}
+
+		const salesforceTokens = await this.salesforceHelper.getSalesforceAccessTokenByExchange(null, email);
+		return salesforceTokens;
 	}
 }

@@ -71,15 +71,19 @@ export class OktaHelper {
 	}
 
 	async refreshToken(refreshToken: string) {
-		const params = new URLSearchParams({
-			grant_type: 'refresh_token',
-			refresh_token: refreshToken,
-			client_id: process.env.OKTA_CLIENT_ID,
-			client_secret: process.env.OKTA_CLIENT_SECRET
-		});
+		try {
+			const params = new URLSearchParams({
+				grant_type: 'refresh_token',
+				refresh_token: refreshToken,
+				client_id: process.env.OKTA_CLIENT_ID,
+				client_secret: process.env.OKTA_CLIENT_SECRET
+			});
 
-		const { data } = await axios.post(`${process.env.OKTA_ISSUER}/v1/token`, params);
-		return data;
+			const { data } = await axios.post(`${process.env.OKTA_ISSUER}/v1/token`, params);
+			return data;
+		} catch (error) {
+			console.log(error);
+		}
 	}
 
 	async getAccessToken(code: string, redirect_uri: string) {
