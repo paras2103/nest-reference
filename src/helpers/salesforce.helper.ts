@@ -5,6 +5,8 @@ import { firstValueFrom } from 'rxjs';
 import * as jwt from 'jsonwebtoken';
 import { URLSearchParams } from 'url';
 import axios from 'axios';
+import * as fs from 'fs';
+import * as path from 'path';
 
 @Injectable()
 export class SalesforceHelper {
@@ -76,7 +78,9 @@ export class SalesforceHelper {
 	}
 
 	async getSalesforceAccessTokenByExchange(oktaToken: string, email: string): Promise<any> {
-		const privateKey = process.env.SALESFORCE_PRIVATE_KEY.replace(/\\n/g, '\n');
+		const privateKey = fs.readFileSync(path.resolve(__dirname, '../../../salesforce_private_key.pem'), 'utf-8');
+
+		// const privateKey = process.env.SALESFORCE_PRIVATE_KEY.replace(/\\n/g, '\n');
 		let decoded: any = {};
 		if (oktaToken) {
 			decoded = jwt.decode(oktaToken);
