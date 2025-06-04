@@ -4,7 +4,8 @@ import { Client } from 'pg';
 import { dataSource } from './ormconfig';
 import { UserRoleMapping } from './src/user/entities/user-role-mapping.entity';
 import * as uuid from 'uuid';
-import { In, IsNull } from 'typeorm';
+import { In, IsNull, Not } from 'typeorm';
+import { all } from 'axios';
 
 config();
 
@@ -326,4 +327,113 @@ task('create_im_analyst_mapping_report_reportee', { async: true }, async () => {
 	}
 
 	complete();
+});
+
+desc('im and analyst mapping in reportee table');
+task('create_im_analyst_mapping_reportee', { async: true }, async () => {
+	await config();
+	const db = await dataSource.initialize();
+
+	const imToAnalystEmailMapping: Record<string, string[]> = {
+		'mahendran@accel.com': ['nnandan@accel.com'],
+		'prashanth@accel.com': ['vananthakrishnan@accel.com'],
+		'subrata@accel.com': ['emalhotra@accel.com'],
+		'anand@accel.com': ['pgoenka@accel.com'],
+		'shekhar@accel.com': ['rganapathy@accel.com', 'nramesh@accel.com'],
+		'prayank@accel.com': ['cjain@accel.com'],
+		'barath@accel.com': ['asaxena@accel.com'],
+		'abhinav@accel.com': [],
+		'pagarwal@accel.com': [],
+		'rparekh@accel.com': ['skhatri@accel.com'],
+		'rgarg@accel.com': ['ywadhwa@accel.com']
+	};
+
+	try {
+		const userRepo = db.getRepository('users');
+		const reportReporteeRepo = db.getRepository('report_reportee');
+		const reporteeRepo = db.getRepository('reportee');
+
+		console.log('Archiving all current report_reportee entries...');
+		await reportReporteeRepo.update({ deletedAt: IsNull() }, { deletedAt: new Date() });
+
+		// Collect emails from mapping
+		const allEmails = new Set<string>();
+		for (const [manager, reportees] of Object.entries(imToAnalystEmailMapping)) {
+			allEmails.add(manager);
+			reportees.forEach((email) => allEmails.add(email));
+		}
+		console.log([...allEmails]);
+
+		// Fetch users
+		const users = await userRepo.find({
+			where: {
+				email: In([...allEmails])
+			},
+			select: ['id', 'email']
+		});
+
+		const emailToIdMap = new Map<string, string>();
+		users.forEach((user) => emailToIdMap.set(user.email.toLowerCase(), user.id));
+
+		// Build new mappings
+		const reporteeMappings = [];
+		const reporteeEmailPairs = new Set<string>();
+
+		for (const [managerEmail, reporteeEmails] of Object.entries(imToAnalystEmailMapping)) {
+			const managerId = emailToIdMap.get(managerEmail);
+			if (!managerId) {
+				console.warn(`Manager not found: ${managerEmail}`);
+				continue;
+			}
+
+			for (const reporteeEmail of reporteeEmails) {
+				const reporteeId = emailToIdMap.get(reporteeEmail);
+				if (!reporteeId) {
+					console.warn(`Reportee not found: ${reporteeEmail}`);
+					continue;
+				}
+
+				reporteeMappings.push({ managerId, reporteeId });
+				reporteeEmailPairs.add(`${managerId}:${reporteeId}`);
+			}
+		}
+
+		// Restore previously archived mappings not in current
+		console.log('Restoring old mappings not part of the new set...');
+		const previouslyArchived = await reportReporteeRepo.find({
+			where: {
+				deletedAt: Not(IsNull())
+			},
+			select: ['managerId', 'reporteeId', 'deletedAt']
+		});
+
+		const toUnarchive = previouslyArchived.filter((entry) => !reporteeEmailPairs.has(`${entry.managerId}:${entry.reporteeId}`));
+
+		if (toUnarchive.length > 0) {
+			for (const record of toUnarchive) {
+				await reportReporteeRepo.update({ managerId: record.managerId, reporteeId: record.reporteeId }, { deletedAt: null });
+			}
+			console.log(`Unarchived ${toUnarchive.length} mappings`);
+		}
+
+		// Archive all reportee table entries
+		console.log('Archiving reportee table...');
+		await reporteeRepo.update({ archive: false }, { archive: true });
+
+		// Insert new reportee mappings
+		const reporteeTableMappings = reporteeMappings.map(({ managerId, reporteeId }) => ({
+			memberId: managerId,
+			reporteeId: reporteeId
+		}));
+
+		console.log('Inserting new mappings into reportee table...');
+		await reporteeRepo.save(reporteeTableMappings);
+
+		console.log('All mapping updates completed.');
+	} catch (err) {
+		console.error('Error processing reportee mappings:', err);
+	} finally {
+		await db.destroy();
+		complete();
+	}
 });
