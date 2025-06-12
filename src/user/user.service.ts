@@ -290,10 +290,13 @@ export class UserService {
 	}
 
 	async find(query: FindUserListDto) {
-		const qb = this.userRepo
-			.createQueryBuilder('user')
-			.where('user.archive = false')
-			.leftJoinAndSelect('user.reporteeDetails', 'reporteeDetails')
+		const qb = this.userRepo.createQueryBuilder('user');
+
+		if (!query.allUsers) {
+			qb.where('user.archive = false');
+		}
+
+		qb.leftJoinAndSelect('user.reporteeDetails', 'reporteeDetails')
 			.leftJoinAndSelect('reporteeDetails.reporteeUser', 'reporteeUser')
 			.leftJoinAndSelect('user.userReportReportees', 'userReportReportees')
 			.leftJoinAndSelect('userReportReportees.userReportee', 'userReportee')

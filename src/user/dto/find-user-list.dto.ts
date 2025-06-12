@@ -1,4 +1,5 @@
-import { IsEnum, IsOptional, IsArray, ArrayUnique } from 'class-validator';
+import { IsEnum, IsOptional, IsArray, ArrayUnique, IsBoolean } from 'class-validator';
+import { Type } from 'class-transformer';
 import { Role, Team } from '../user.enum';
 
 export class FindUserListDto {
@@ -13,4 +14,9 @@ export class FindUserListDto {
 	@ArrayUnique()
 	@IsEnum(Team, { each: true })
 	team: Team[];
+
+	@IsOptional()
+	@IsBoolean()
+	@Type(() => Boolean)
+	allUsers = false;
 }
