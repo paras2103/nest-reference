@@ -114,7 +114,11 @@ export const toUserDto = (
 					email: el.userReportee?.email
 				};
 			}),
-		preferences: keyBy(preferences, 'key', 'value')
+
+		preferences: preferences.reduce((acc, pref) => {
+			acc[pref.key] = pref.value === 'true' ? true : pref.value === 'false' ? false : pref.value;
+			return acc;
+		}, {})
 	};
 
 	return userDetails;
