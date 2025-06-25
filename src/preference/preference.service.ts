@@ -33,9 +33,9 @@ export class PreferenceService {
 					break;
 				}
 				case 'boolean': {
-					if (typeof value !== 'boolean') {
-						const message = `Allowed values are: true, false`;
-						errorMessages[key] = message;
+					const normalized = String(value).toLowerCase();
+					if (!['true', 'false'].includes(normalized)) {
+						errorMessages[key] = 'Allowed values are: true, false';
 					}
 					break;
 				}
